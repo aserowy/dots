@@ -132,7 +132,10 @@ in
       };
 
       # NOTE: longhorn requirement
-      initrd.kernelModules = [ "dm-crypt" ];
+      initrd.kernelModules = [
+        "aesni_intel"
+        "dm-crypt"
+      ];
 
       supportedFilesystems = [
         "cifs"
