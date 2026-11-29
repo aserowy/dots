@@ -156,19 +156,47 @@ in
         };
       };
 
-      storageClasses.longhorn-nobackup = {
-        metadata.name = "longhorn-nobackup";
-        provisioner = "driver.longhorn.io";
-        allowVolumeExpansion = true;
-        parameters = {
-          numberOfReplicas = "2";
-          staleReplicaTimeout = "30";
-          fromBackup = "";
-          fsType = "ext4";
-          dataLocality = "disabled";
-          unmapMarkSnapChainRemoved = "ignored";
-          disableRevisionCounter = "true";
-          dataEngine = "v1";
+      storageClasses = {
+        longhorn-encrypted = {
+          metadata.name = "longhorn-encrypted";
+          provisioner = "driver.longhorn.io";
+          allowVolumeExpansion = true;
+          parameters = {
+            dataEngine = "v1";
+            dataLocality = "best-effort";
+            disableRevisionCounter = "true";
+            encrypted = "true";
+            fromBackup = "";
+            fsType = "ext4";
+            numberOfReplicas = "2";
+            staleReplicaTimeout = "30";
+            unmapMarkSnapChainRemoved = "ignored";
+
+            "csi.storage.k8s.io/provisioner-secret-name" = "longhorn-encryption-secret";
+            "csi.storage.k8s.io/provisioner-secret-namespace" = "longhorn-system";
+            "csi.storage.k8s.io/node-stage-secret-name" = "longhorn-encryption-secret";
+            "csi.storage.k8s.io/node-stage-secret-namespace" = "longhorn-system";
+            "csi.storage.k8s.io/node-publish-secret-name" = "longhorn-encryption-secret";
+            "csi.storage.k8s.io/node-publish-secret-namespace" = "longhorn-system";
+            "csi.storage.k8s.io/node-expand-secret-name" = "longhorn-encryption-secret";
+            "csi.storage.k8s.io/node-expand-secret-namespace" = "longhorn-system";
+          };
+        };
+
+        longhorn-nobackup = {
+          metadata.name = "longhorn-nobackup";
+          provisioner = "driver.longhorn.io";
+          allowVolumeExpansion = true;
+          parameters = {
+            dataEngine = "v1";
+            dataLocality = "disabled";
+            disableRevisionCounter = "true";
+            fromBackup = "";
+            fsType = "ext4";
+            numberOfReplicas = "2";
+            staleReplicaTimeout = "30";
+            unmapMarkSnapChainRemoved = "ignored";
+          };
         };
       };
     };

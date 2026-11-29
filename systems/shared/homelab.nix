@@ -132,6 +132,8 @@ in
       };
 
       # NOTE: longhorn requirement
+      initrd.kernelModules = [ "dm-crypt" ];
+
       supportedFilesystems = [
         "cifs"
         "nfs"
