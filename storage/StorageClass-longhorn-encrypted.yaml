@@ -1,0 +1,24 @@
+allowVolumeExpansion: true
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: longhorn-encrypted
+parameters:
+  csi.storage.k8s.io/node-expand-secret-name: longhorn-encryption-secret
+  csi.storage.k8s.io/node-expand-secret-namespace: longhorn-system
+  csi.storage.k8s.io/node-publish-secret-name: longhorn-encryption-secret
+  csi.storage.k8s.io/node-publish-secret-namespace: longhorn-system
+  csi.storage.k8s.io/node-stage-secret-name: longhorn-encryption-secret
+  csi.storage.k8s.io/node-stage-secret-namespace: longhorn-system
+  csi.storage.k8s.io/provisioner-secret-name: longhorn-encryption-secret
+  csi.storage.k8s.io/provisioner-secret-namespace: longhorn-system
+  dataEngine: v1
+  dataLocality: best-effort
+  disableRevisionCounter: "true"
+  encrypted: "true"
+  fromBackup: ""
+  fsType: ext4
+  numberOfReplicas: "2"
+  staleReplicaTimeout: "30"
+  unmapMarkSnapChainRemoved: ignored
+provisioner: driver.longhorn.io
