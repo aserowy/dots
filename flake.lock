@@ -159,11 +159,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794730804,
-        "narHash": "sha256-U6/hlmn0yVFdYOh86hBs64kKcwoCg3+5VKxg3QqctqQ=",
+        "lastModified": 1796027670,
+        "narHash": "sha256-A4Cp4lKe6s8fyUnBMkrczKe1edXyPTwFo8UxSwWB0uQ=",
         "owner": "aserowy",
         "repo": "neocode",
-        "rev": "4bf420d65081cfdd984ffc38d26303ee01cd9caf",
+        "rev": "bee3fabc81687d90af1e6f5ece9bcdab1575a385",
         "type": "github"
       },
       "original": {
