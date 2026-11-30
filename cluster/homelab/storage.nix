@@ -169,6 +169,7 @@ in
             fromBackup = "";
             fsType = "ext4";
             numberOfReplicas = "2";
+            recurringJobSelector = "[{\"name\":\"backup\",\"isGroup\":true}]";
             staleReplicaTimeout = "30";
             unmapMarkSnapChainRemoved = "ignored";
 

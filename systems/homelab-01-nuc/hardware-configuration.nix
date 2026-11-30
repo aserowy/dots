@@ -5,12 +5,13 @@
   ];
 
   boot.initrd.availableKernelModules = [
-    "xhci_pci"
-    "ehci_pci"
+    "aesni_intel"
     "ahci"
+    "ehci_pci"
+    "sd_mod"
     "usb_storage"
     "usbhid"
-    "sd_mod"
+    "xhci_pci"
   ];
   boot.initrd.kernelModules = [ "dm-snapshot" ];
   boot.kernelModules = [ "kvm-intel" ];

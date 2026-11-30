@@ -7,10 +7,11 @@
   boot = {
     initrd = {
       availableKernelModules = [
-        "xhci_pci"
-        "ehci_pci"
+        "aesni_intel"
         "ahci"
+        "ehci_pci"
         "usb_storage"
+        "xhci_pci"
       ];
       kernelModules = [ "dm-snapshot" ];
     };

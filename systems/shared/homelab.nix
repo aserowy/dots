@@ -133,7 +133,6 @@ in
 
       # NOTE: longhorn requirement
       initrd.kernelModules = [
-        "aesni_intel"
         "dm-crypt"
       ];
 
