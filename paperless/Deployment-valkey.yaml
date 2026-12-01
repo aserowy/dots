@@ -2,11 +2,12 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   labels:
+    app.kubernetes.io/component: valkey
     app.kubernetes.io/instance: valkey
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: valkey
     app.kubernetes.io/version: 9.1.3
-    helm.sh/chart: valkey-0.12.1
+    helm.sh/chart: valkey-1.0.0
   name: valkey
   namespace: paperless
 spec:
@@ -16,31 +17,36 @@ spec:
       app.kubernetes.io/instance: valkey
       app.kubernetes.io/name: valkey
   strategy:
-    type: RollingUpdate
+    type: Recreate
   template:
     metadata:
       annotations:
-        checksum/initconfig: 3af2c57ba6fec1cb6c22816a7f1d321a
+        checksum/initconfig: 0fd429a642c0016b1d712905d13b7dc5
       labels:
+        app.kubernetes.io/component: valkey
         app.kubernetes.io/instance: valkey
         app.kubernetes.io/name: valkey
     spec:
       automountServiceAccountToken: false
       containers:
         - args:
-            - /data/conf/valkey.conf
+            - /valkey-conf/valkey.conf
           command:
             - valkey-server
           env:
-            - name: VALKEY_LOG_LEVEL
-              value: notice
+            - name: VALKEY_PROBE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: default
+                  name: valkey-users
           image: docker.io/valkey/valkey:9.1.3
           imagePullPolicy: IfNotPresent
           livenessProbe:
             exec:
               command:
-                - valkey-cli
-                - ping
+                - sh
+                - -c
+                - VALKEYCLI_AUTH="${VALKEY_PROBE_PASSWORD:-${VALKEY_PROBE_PASSWORD_INLINE:-}}"; export VALKEYCLI_AUTH; r=$('valkey-cli' '-p' '6379' 'ping' 2>&1); case "$r" in PONG|LOADING*) exit 0;; esac; echo "$r"; exit 1
             failureThreshold: 3
             initialDelaySeconds: 0
             periodSeconds: 10
@@ -50,6 +56,17 @@ spec:
             - containerPort: 6379
               name: tcp
               protocol: TCP
+          readinessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - VALKEYCLI_AUTH="${VALKEY_PROBE_PASSWORD:-${VALKEY_PROBE_PASSWORD_INLINE:-}}"; export VALKEYCLI_AUTH; r=$('valkey-cli' '-p' '6379' 'ping' 2>&1); case "$r" in PONG) exit 0;; esac; echo "$r"; exit 1
+            failureThreshold: 3
+            initialDelaySeconds: 0
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
           resources: {}
           securityContext:
             allowPrivilegeEscalation: false
@@ -62,8 +79,9 @@ spec:
           startupProbe:
             exec:
               command:
-                - valkey-cli
-                - ping
+                - sh
+                - -c
+                - VALKEYCLI_AUTH="${VALKEY_PROBE_PASSWORD:-${VALKEY_PROBE_PASSWORD_INLINE:-}}"; export VALKEYCLI_AUTH; r=$('valkey-cli' '-p' '6379' 'ping' 2>&1); case "$r" in PONG|LOADING*) exit 0;; esac; echo "$r"; exit 1
             failureThreshold: 3
             initialDelaySeconds: 0
             periodSeconds: 10
@@ -71,14 +89,14 @@ spec:
           volumeMounts:
             - mountPath: /data
               name: valkey-data
-            - mountPath: /etc/valkey
-              name: valkey-acl
+            - mountPath: /valkey-conf
+              name: valkey-conf
       initContainers:
         - command:
             - /scripts/init.sh
           image: docker.io/valkey/valkey:9.1.3
           imagePullPolicy: IfNotPresent
-          name: valkey-init
+          name: init
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -90,10 +108,10 @@ spec:
           volumeMounts:
             - mountPath: /data
               name: valkey-data
+            - mountPath: /valkey-conf
+              name: valkey-conf
             - mountPath: /scripts
               name: scripts
-            - mountPath: /etc/valkey
-              name: valkey-acl
             - mountPath: /valkey-users-secret
               name: valkey-users-secret
               readOnly: true
@@ -104,14 +122,15 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       serviceAccountName: valkey
+      terminationGracePeriodSeconds: 30
       volumes:
+        - emptyDir:
+            medium: Memory
+          name: valkey-conf
         - configMap:
             defaultMode: 365
             name: valkey-init-scripts
           name: scripts
-        - emptyDir:
-            medium: Memory
-          name: valkey-acl
         - name: valkey-users-secret
           secret:
             defaultMode: 256

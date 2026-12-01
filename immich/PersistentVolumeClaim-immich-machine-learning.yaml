@@ -6,7 +6,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: machine-learning
     app.kubernetes.io/version: v3.2.0
-    helm.sh/chart: immich-0.13.2
+    helm.sh/chart: immich-0.13.4
   name: immich-machine-learning
   namespace: immich
 spec:

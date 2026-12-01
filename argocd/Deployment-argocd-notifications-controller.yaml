@@ -8,7 +8,7 @@ metadata:
     app.kubernetes.io/name: argocd-notifications-controller
     app.kubernetes.io/part-of: argocd
     app.kubernetes.io/version: v3.6.1
-    helm.sh/chart: argo-cd-10.15.0
+    helm.sh/chart: argo-cd-10.17.0
   name: argocd-notifications-controller
   namespace: argocd
 spec:
@@ -31,7 +31,6 @@ spec:
         app.kubernetes.io/name: argocd-notifications-controller
         app.kubernetes.io/part-of: argocd
         app.kubernetes.io/version: v3.6.1
-        helm.sh/chart: argo-cd-10.15.0
     spec:
       affinity:
         podAntiAffinity:
@@ -113,6 +112,9 @@ spec:
       dnsPolicy: ClusterFirst
       nodeSelector:
         kubernetes.io/os: linux
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
       serviceAccountName: argocd-notifications-controller
       terminationGracePeriodSeconds: 30
       volumes:
