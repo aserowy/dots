@@ -20,7 +20,7 @@ in
             - ReadWriteOnce
           resources:
             requests:
-              storage: 40Gi
+              storage: 120Gi
       ''
     ];
 
