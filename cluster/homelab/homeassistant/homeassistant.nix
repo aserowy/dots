@@ -155,35 +155,6 @@ in
                     }
                   ];
                 }
-                {
-                  name = "setup-hacs";
-                  image = "bash:5.3.20"; # docker/bash@semver-coerced
-                  securityContext = {
-                    allowPrivilegeEscalation = false;
-                    readOnlyRootFilesystem = true;
-                    capabilities = {
-                      drop = [ "ALL" ];
-                    };
-                  };
-                  workingDir = "/config";
-                  command = [
-                    "bash"
-                    "-c"
-                    ''
-                      echo "Check if HACS is already installed"
-                      if [ ! -d "/config/custom_components/hacs" ]; then
-                        echo "Installing HACS"
-                        wget -O - https://get.hacs.xyz | bash -
-                      fi
-                    ''
-                  ];
-                  volumeMounts = [
-                    {
-                      name = "data";
-                      mountPath = "/config";
-                    }
-                  ];
-                }
               ];
               containers = [
                 {
