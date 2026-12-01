@@ -296,41 +296,63 @@ in
           PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/run/wrappers/bin:/nix/var/nix/profiles/default/bin:/run/current-system/sw/bin
       ''
       ''
-        apiVersion: kyverno.io/v1
-        kind: ClusterPolicy
+        apiVersion: policies.kyverno.io/v1
+        kind: NamespacedMutatingPolicy
         metadata:
           name: longhorn-add-nixos-path
+          namespace: longhorn-system
           annotations:
-            policies.kyverno.io/title: Add Environment Variables from ConfigMap
+            policies.kyverno.io/title: Add PATH Environment Variable from ConfigMap
             policies.kyverno.io/subject: Pod
             policies.kyverno.io/category: Other
             policies.kyverno.io/description: >-
               Longhorn invokes executables on the host system, and needs
               to be aware of the host systems PATH. This modifies all
-              deployments such that the PATH is explicitly set to support
+              pods such that the PATH is explicitly set to support
               NixOS based systems.
         spec:
-          rules:
-            - name: add-env-vars
-              match:
-                resources:
-                  kinds:
-                    - Pod
-                  namespaces:
-                    - longhorn-system
-              mutate:
-                patchStrategicMerge:
-                  spec:
-                    initContainers:
-                      - (name): "*"
-                        envFrom:
-                          - configMapRef:
-                              name: longhorn-nixos-path
-                    containers:
-                      - (name): "*"
-                        envFrom:
-                          - configMapRef:
-                              name: longhorn-nixos-path
+          matchConstraints:
+            resourceRules:
+              - apiGroups: [""]
+                apiVersions: ["v1"]
+                operations: ["CREATE"]
+                resources: ["pods"]
+          mutations:
+            - patchType: ApplyConfiguration
+              applyConfiguration:
+                expression: >-
+                  Object{
+                    spec: Object.spec{
+                      containers: object.spec.containers.map(c,
+                        Object.spec.containers{name: c.name, env: [
+                          Object.spec.containers.env{
+                            name: "PATH",
+                            valueFrom: Object.spec.containers.env.valueFrom{
+                              configMapKeyRef: Object.spec.containers.env.valueFrom.configMapKeyRef{
+                                name: "longhorn-nixos-path",
+                                key: "PATH"
+                              }
+                            }
+                          }
+                        ]}
+                      ),
+                      ?initContainers: has(object.spec.initContainers)
+                        ? optional.of(object.spec.initContainers.map(c,
+                            Object.spec.initContainers{name: c.name, env: [
+                              Object.spec.initContainers.env{
+                                name: "PATH",
+                                valueFrom: Object.spec.initContainers.env.valueFrom{
+                                  configMapKeyRef: Object.spec.initContainers.env.valueFrom.configMapKeyRef{
+                                    name: "longhorn-nixos-path",
+                                    key: "PATH"
+                                  }
+                                }
+                              }
+                            ]}
+                          ))
+                        : optional.none()
+                    }
+                  }
       ''
     ];
 
