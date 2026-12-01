@@ -8,7 +8,7 @@ metadata:
     app.kubernetes.io/version: 3.4.0
     cilium/ippool: haproxy
     cilium/l2: announce
-    helm.sh/chart: kubernetes-ingress-1.56.0
+    helm.sh/chart: kubernetes-ingress-1.56.4
   name: kubernetes-ingress
   namespace: haproxy
 spec:
