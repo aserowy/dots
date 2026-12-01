@@ -16,6 +16,7 @@ in
         metadata:
           name: adguard-work-encrypted-pvc
         spec:
+          storageClassName: "longhorn-encrypted"
           accessModes:
             - ReadWriteOnce
           resources:
