@@ -5,7 +5,7 @@ metadata:
     policies.kyverno.io/category: Other
     policies.kyverno.io/description: Longhorn invokes executables on the host system, and needs to be aware of the host systems PATH. This modifies all pods such that the PATH is explicitly set to support NixOS based systems.
     policies.kyverno.io/subject: Pod
-    policies.kyverno.io/title: Add PATH Environment Variable from ConfigMap
+    policies.kyverno.io/title: Add NixOS PATH Environment Variable
   name: longhorn-add-nixos-path
   namespace: longhorn-system
 spec:
@@ -28,12 +28,7 @@ spec:
                 Object.spec.containers{name: c.name, env: [
                   Object.spec.containers.env{
                     name: "PATH",
-                    valueFrom: Object.spec.containers.env.valueFrom{
-                      configMapKeyRef: Object.spec.containers.env.valueFrom.configMapKeyRef{
-                        name: "longhorn-nixos-path",
-                        key: "PATH"
-                      }
-                    }
+                    value: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/run/wrappers/bin:/nix/var/nix/profiles/default/bin:/run/current-system/sw/bin"
                   }
                 ]}
               ),
@@ -42,12 +37,7 @@ spec:
                     Object.spec.initContainers{name: c.name, env: [
                       Object.spec.initContainers.env{
                         name: "PATH",
-                        valueFrom: Object.spec.initContainers.env.valueFrom{
-                          configMapKeyRef: Object.spec.initContainers.env.valueFrom.configMapKeyRef{
-                            name: "longhorn-nixos-path",
-                            key: "PATH"
-                          }
-                        }
+                        value: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/run/wrappers/bin:/nix/var/nix/profiles/default/bin:/run/current-system/sw/bin"
                       }
                     ]}
                   ))
