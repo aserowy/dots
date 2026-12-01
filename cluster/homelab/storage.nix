@@ -1,6 +1,7 @@
 { charts, ... }:
 let
   namespace = "longhorn-system";
+  nixosPath = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/run/wrappers/bin:/nix/var/nix/profiles/default/bin:/run/current-system/sw/bin";
 in
 {
   applications.storage = {
@@ -293,7 +294,7 @@ in
           name: longhorn-nixos-path
           namespace: longhorn-system
         data:
-          PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/run/wrappers/bin:/nix/var/nix/profiles/default/bin:/run/current-system/sw/bin
+          PATH: ${nixosPath}
       ''
       ''
         apiVersion: policies.kyverno.io/v1
@@ -302,7 +303,7 @@ in
           name: longhorn-add-nixos-path
           namespace: longhorn-system
           annotations:
-            policies.kyverno.io/title: Add PATH Environment Variable from ConfigMap
+            policies.kyverno.io/title: Add NixOS PATH Environment Variable
             policies.kyverno.io/subject: Pod
             policies.kyverno.io/category: Other
             policies.kyverno.io/description: >-
@@ -327,12 +328,7 @@ in
                         Object.spec.containers{name: c.name, env: [
                           Object.spec.containers.env{
                             name: "PATH",
-                            valueFrom: Object.spec.containers.env.valueFrom{
-                              configMapKeyRef: Object.spec.containers.env.valueFrom.configMapKeyRef{
-                                name: "longhorn-nixos-path",
-                                key: "PATH"
-                              }
-                            }
+                            value: "${nixosPath}"
                           }
                         ]}
                       ),
@@ -341,12 +337,7 @@ in
                             Object.spec.initContainers{name: c.name, env: [
                               Object.spec.initContainers.env{
                                 name: "PATH",
-                                valueFrom: Object.spec.initContainers.env.valueFrom{
-                                  configMapKeyRef: Object.spec.initContainers.env.valueFrom.configMapKeyRef{
-                                    name: "longhorn-nixos-path",
-                                    key: "PATH"
-                                  }
-                                }
+                                value: "${nixosPath}"
                               }
                             ]}
                           ))
