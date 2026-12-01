@@ -4,7 +4,7 @@
   ...
 }:
 let
-  dataPvc = "mealie-data-pvc";
+  dataPvc = "mealie-data-encrypted-pvc";
 in
 {
   applications."${application}" = {
@@ -510,7 +510,7 @@ in
         metadata:
           name: ${dataPvc}
         spec:
-          storageClassName: "longhorn"
+          storageClassName: "longhorn-encrypted"
           accessModes:
             - ReadWriteOnce
           resources:
