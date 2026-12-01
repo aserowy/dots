@@ -188,7 +188,7 @@ in
               containers = [
                 {
                   name = "homeassistant";
-                  image = "homeassistant/home-assistant:2026.7.4"; # docker/homeassistant/home-assistant@semver-strict
+                  image = "homeassistant/home-assistant:2026.11.3"; # docker/homeassistant/home-assistant@semver-strict
                   securityContext = {
                     allowPrivilegeEscalation = false;
                     capabilities = {
