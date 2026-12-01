@@ -128,6 +128,9 @@ in
                         cp /tmp/configmap-configuration.yaml configuration.yaml
                       fi
 
+                      echo "Remove keys migrated to ui configuration"
+                      yq --inplace 'del(.http)' configuration.yaml
+
                       echo "Replace existing values with config-map entries"
                       yq eval-all  '. as $item ireduce ({}; . * $item )' configuration.yaml /tmp/configmap-configuration.yaml > configuration.temp
 
