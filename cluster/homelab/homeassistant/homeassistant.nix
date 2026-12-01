@@ -72,6 +72,8 @@ in
         metadata = {
           inherit namespace;
           name = "homeassistant";
+          # NOTE: replace on updates to release usb ressources held by akri
+          annotations."argocd.argoproj.io/sync-options" = "Replace=true";
         };
         spec = {
           replicas = 1;

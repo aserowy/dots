@@ -43,6 +43,8 @@ in
         metadata = {
           inherit namespace;
           name = "zigbee2mqtt";
+          # NOTE: replace on updates to release usb ressources held by akri
+          annotations."argocd.argoproj.io/sync-options" = "Replace=true";
         };
         spec = {
           replicas = 1;
