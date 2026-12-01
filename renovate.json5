@@ -7,6 +7,7 @@
   "separateMinorPatch": true,
   "prConcurrentLimit": 0,
   "branchConcurrentLimit": 0,
+  "prHourlyLimit": 0,
   "minimumReleaseAge": "14 days",
   "packageRules": [
     {
