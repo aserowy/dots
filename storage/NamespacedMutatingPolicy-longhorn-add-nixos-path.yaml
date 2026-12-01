@@ -1,0 +1,57 @@
+apiVersion: policies.kyverno.io/v1
+kind: NamespacedMutatingPolicy
+metadata:
+  annotations:
+    policies.kyverno.io/category: Other
+    policies.kyverno.io/description: Longhorn invokes executables on the host system, and needs to be aware of the host systems PATH. This modifies all pods such that the PATH is explicitly set to support NixOS based systems.
+    policies.kyverno.io/subject: Pod
+    policies.kyverno.io/title: Add PATH Environment Variable from ConfigMap
+  name: longhorn-add-nixos-path
+  namespace: longhorn-system
+spec:
+  matchConstraints:
+    resourceRules:
+      - apiGroups:
+          - ""
+        apiVersions:
+          - v1
+        operations:
+          - CREATE
+        resources:
+          - pods
+  mutations:
+    - applyConfiguration:
+        expression: |-
+          Object{
+            spec: Object.spec{
+              containers: object.spec.containers.map(c,
+                Object.spec.containers{name: c.name, env: [
+                  Object.spec.containers.env{
+                    name: "PATH",
+                    valueFrom: Object.spec.containers.env.valueFrom{
+                      configMapKeyRef: Object.spec.containers.env.valueFrom.configMapKeyRef{
+                        name: "longhorn-nixos-path",
+                        key: "PATH"
+                      }
+                    }
+                  }
+                ]}
+              ),
+              ?initContainers: has(object.spec.initContainers)
+                ? optional.of(object.spec.initContainers.map(c,
+                    Object.spec.initContainers{name: c.name, env: [
+                      Object.spec.initContainers.env{
+                        name: "PATH",
+                        valueFrom: Object.spec.initContainers.env.valueFrom{
+                          configMapKeyRef: Object.spec.initContainers.env.valueFrom.configMapKeyRef{
+                            name: "longhorn-nixos-path",
+                            key: "PATH"
+                          }
+                        }
+                      }
+                    ]}
+                  ))
+                : optional.none()
+            }
+          }
+      patchType: ApplyConfiguration
