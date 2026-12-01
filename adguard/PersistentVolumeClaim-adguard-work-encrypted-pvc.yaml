@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: adguard-work-pvc
+  name: adguard-work-encrypted-pvc
   namespace: adguard
 spec:
   accessModes:
