@@ -114,4 +114,4 @@ spec:
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: mealie-data-pvc
+            claimName: mealie-data-encrypted-pvc
