@@ -12,6 +12,8 @@ in
       chart = charts.haproxytech.kubernetes-ingress;
 
       values = {
+        controller.defaultTLSSecret.secret = "default-tls-certificate";
+
         controller.service = {
           labels = {
             "cilium/ippool" = "haproxy";
@@ -20,6 +22,20 @@ in
           type = "LoadBalancer";
         };
       };
+    };
+
+    resources.certificates.default-tls-certificate.spec = {
+      secretName = "default-tls-certificate";
+      issuerRef = {
+        name = "azure-acme-issuer";
+        kind = "ClusterIssuer";
+      };
+      duration = "2160h";
+      renewBefore = "720h";
+      dnsNames = [
+        "anderwerse.de"
+        "*.anderwerse.de"
+      ];
     };
 
     resources.ciliumClusterwideNetworkPolicies.haproxy = {
