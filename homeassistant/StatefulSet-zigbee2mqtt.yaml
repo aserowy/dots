@@ -1,6 +1,8 @@
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    argocd.argoproj.io/sync-options: Replace=true
   name: zigbee2mqtt
   namespace: homeassistant
 spec:
