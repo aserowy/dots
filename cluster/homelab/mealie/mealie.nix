@@ -71,7 +71,7 @@ in
               containers = [
                 {
                   name = "mealie";
-                  image = "ghcr.io/mealie-recipes/mealie:v3.28.0"; # docker/ghcr.io/mealie-recipes/mealie@semver-coerced
+                  image = "ghcr.io/mealie-recipes/mealie:v3.31.0"; # docker/ghcr.io/mealie-recipes/mealie@semver-coerced
                   securityContext.allowPrivilegeEscalation = false;
                   env = [
                     {
