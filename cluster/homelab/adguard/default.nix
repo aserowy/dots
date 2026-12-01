@@ -14,7 +14,7 @@ in
         apiVersion: v1
         kind: PersistentVolumeClaim
         metadata:
-          name: adguard-work-pvc
+          name: adguard-work-encrypted-pvc
         spec:
           accessModes:
             - ReadWriteOnce
@@ -142,7 +142,7 @@ in
                 {
                   name = "work-folder";
                   persistentVolumeClaim = {
-                    claimName = "adguard-work-pvc";
+                    claimName = "adguard-work-encrypted-pvc";
                   };
                 }
               ];
