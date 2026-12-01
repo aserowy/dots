@@ -1,5 +1,5 @@
 let
-  commonSchemaVersion = "5.1.0";
+  commonSchemaVersion = "5.2.1";
 in
 {
   repo = "oci://ghcr.io/immich-app/immich-charts";
@@ -13,7 +13,7 @@ in
       owner = "bjw-s-labs";
       repo = "helm-charts";
       rev = "common-${commonSchemaVersion}";
-      hash = "sha256-/CdOju2G0FIdwspD3+jFsXyy+UVVE72fH/m4fYTzQRw=";
+      hash = "sha256-JViFIRGYXUYtpqCSBxDUIB9cuM4DhRHdf4tFl08OztM=";
     };
   };
 }

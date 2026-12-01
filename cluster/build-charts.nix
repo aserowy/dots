@@ -24,11 +24,17 @@ let
         "$out/charts/common/values.schema.json"
 
       # Preserve each schema's base URI semantics while redirecting references
-      # from GitHub to the immutable patched chart in the Nix store.
-      substituteInPlace "$out/charts/common"/*.json "$out/charts/common/schemas"/*.json \
-        --replace \
-        '${remoteSchemaDirectory}' \
-        "file://$out/charts/common"
+      # from GitHub to the immutable patched chart in the Nix store. Upstream
+      # tags do not always bump the version in their internal refs (e.g.
+      # common-5.2.1 still points at common-5.2.0), so match any version.
+      sed -i -E \
+        's#https://raw\.githubusercontent\.com/${vendoredCommonSchema.source.owner}/${vendoredCommonSchema.source.repo}/common-[^/]+/charts/library/common#file://'"$out"'/charts/common#g' \
+        "$out/charts/common"/*.json "$out/charts/common/schemas"/*.json
+
+      if grep -rq 'https://raw.githubusercontent.com' "$out/charts/common"; then
+        echo "remote schema references remain in vendored common chart" >&2
+        exit 1
+      fi
 
       substituteInPlace "$out/values.schema.json" \
         --replace-fail \

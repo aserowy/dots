@@ -22,10 +22,10 @@
           };
         };
 
-        dataStorage = {
+        persistence = {
           enabled = true;
-          className = "longhorn-nobackup";
-          requestedSize = "2Gi";
+          storageClass = "longhorn-nobackup";
+          size = "2Gi";
         };
       };
     };
