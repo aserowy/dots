@@ -7,8 +7,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: kyverno-cleanup-controller
     app.kubernetes.io/part-of: kyverno
-    app.kubernetes.io/version: 3.9.1
-    helm.sh/chart: kyverno-3.9.1
+    app.kubernetes.io/version: 3.10.0
+    helm.sh/chart: kyverno-3.10.0
   name: kyverno:cleanup-controller:core
 rules:
   - apiGroups:
@@ -43,7 +43,6 @@ rules:
       - cleanuppolicies
     verbs:
       - list
-      - watch
   - apiGroups:
       - policies.kyverno.io
     resources:
@@ -85,13 +84,6 @@ rules:
       - watch
       - deletecollection
   - apiGroups:
-      - kyverno.io
-    resources:
-      - clustercleanuppolicies/status
-      - cleanuppolicies/status
-    verbs:
-      - update
-  - apiGroups:
       - ""
     resources:
       - configmaps
@@ -114,3 +106,11 @@ rules:
       - subjectaccessreviews
     verbs:
       - create
+  - apiGroups:
+      - kyverno.io
+    resources:
+      - updaterequests
+    verbs:
+      - list
+      - watch
+      - delete

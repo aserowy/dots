@@ -7,8 +7,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: kyverno-admission-controller
     app.kubernetes.io/part-of: kyverno
-    app.kubernetes.io/version: 3.9.1
-    helm.sh/chart: kyverno-3.9.1
+    app.kubernetes.io/version: 3.10.0
+    helm.sh/chart: kyverno-3.10.0
   name: kyverno-admission-controller
   namespace: kyverno
 spec:
@@ -31,8 +31,8 @@ spec:
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: kyverno-admission-controller
         app.kubernetes.io/part-of: kyverno
-        app.kubernetes.io/version: 3.9.1
-        helm.sh/chart: kyverno-3.9.1
+        app.kubernetes.io/version: 3.10.0
+        helm.sh/chart: kyverno-3.10.0
     spec:
       affinity:
         podAntiAffinity:
@@ -81,6 +81,7 @@ spec:
             - --omitEvents=PolicyApplied,PolicySkipped
             - --enablePolicyException=false
             - --protectManagedResources=false
+            - --protectGenerationLabels=true
             - --allowInsecureRegistry=false
             - --registryCredentialHelpers=default,google,amazon,azure,github
             - --enableReporting=validate,mutate,mutateExisting,imageVerify,generate
@@ -107,7 +108,7 @@ spec:
               value: /.sigstore
             - name: KYVERNO_DEPLOYMENT
               value: kyverno-admission-controller
-          image: reg.kyverno.io/kyverno/kyverno:v1.19.1
+          image: reg.kyverno.io/kyverno/kyverno:v1.20.0
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 2
@@ -196,7 +197,7 @@ spec:
               value: kyverno-admission-controller
             - name: KYVERNO_SVC
               value: kyverno-svc
-          image: reg.kyverno.io/kyverno/kyvernopre:v1.19.1
+          image: reg.kyverno.io/kyverno/kyvernopre:v1.20.0
           imagePullPolicy: IfNotPresent
           name: kyverno-pre
           resources:

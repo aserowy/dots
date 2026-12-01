@@ -10,8 +10,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: kyverno-hooks
     app.kubernetes.io/part-of: kyverno
-    app.kubernetes.io/version: 3.9.1
-    helm.sh/chart: kyverno-3.9.1
+    app.kubernetes.io/version: 3.10.0
+    helm.sh/chart: kyverno-3.10.0
   name: kyverno-migrate-resources
   namespace: kyverno
 spec:
@@ -23,17 +23,7 @@ spec:
         - args:
             - migrate
             - --resource
-            - cleanuppolicies.kyverno.io
-            - --resource
-            - clustercleanuppolicies.kyverno.io
-            - --resource
-            - clusterpolicies.kyverno.io
-            - --resource
             - globalcontextentries.kyverno.io
-            - --resource
-            - policies.kyverno.io
-            - --resource
-            - policyexceptions.kyverno.io
             - --resource
             - updaterequests.kyverno.io
             - --resource
@@ -58,7 +48,7 @@ spec:
             - policyexceptions.policies.kyverno.io
             - --resource
             - validatingpolicies.policies.kyverno.io
-          image: reg.kyverno.io/kyverno/kyverno-cli:v1.19.1
+          image: reg.kyverno.io/kyverno/kyverno-cli:v1.20.0
           imagePullPolicy: IfNotPresent
           name: kyverno-cli
           resources:

@@ -3,13 +3,14 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     controller-gen.kubebuilder.io/version: v0.20.0
+    helm.sh/resource-policy: keep
   labels:
     app.kubernetes.io/component: crds
     app.kubernetes.io/instance: kyverno
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/part-of: kyverno-crds
-    app.kubernetes.io/version: 3.9.1
-    helm.sh/chart: crds-3.9.1
+    app.kubernetes.io/version: 3.10.0
+    helm.sh/chart: crds-3.10.0
   name: policyexceptions.kyverno.io
 spec:
   group: kyverno.io

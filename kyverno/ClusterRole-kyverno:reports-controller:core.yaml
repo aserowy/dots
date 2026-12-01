@@ -7,8 +7,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: kyverno-reports-controller
     app.kubernetes.io/part-of: kyverno
-    app.kubernetes.io/version: 3.9.1
-    helm.sh/chart: kyverno-3.9.1
+    app.kubernetes.io/version: 3.10.0
+    helm.sh/chart: kyverno-3.10.0
   name: kyverno:reports-controller:core
 rules:
   - apiGroups:
@@ -31,9 +31,6 @@ rules:
     resources:
       - globalcontextentries
       - globalcontextentries/status
-      - policyexceptions
-      - policies
-      - clusterpolicies
     verbs:
       - create
       - delete
@@ -43,6 +40,13 @@ rules:
       - update
       - watch
       - deletecollection
+  - apiGroups:
+      - kyverno.io
+    resources:
+      - clusterpolicies
+      - policies
+    verbs:
+      - list
   - apiGroups:
       - policies.kyverno.io
     resources:
