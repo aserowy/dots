@@ -106,27 +106,6 @@ spec:
               name: secrets
               subPath: secrets.yaml
           workingDir: /config
-        - command:
-            - bash
-            - -c
-            - |
-              echo "Check if HACS is already installed"
-              if [ ! -d "/config/custom_components/hacs" ]; then
-                echo "Installing HACS"
-                wget -O - https://get.hacs.xyz | bash -
-              fi
-          image: bash:5.3.20
-          name: setup-hacs
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop:
-                - ALL
-            readOnlyRootFilesystem: true
-          volumeMounts:
-            - mountPath: /config
-              name: data
-          workingDir: /config
       volumes:
         - name: data
           persistentVolumeClaim:
