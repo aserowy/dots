@@ -8,8 +8,8 @@ metadata:
     app.kubernetes.io/instance: nextcloud
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: nextcloud
-    app.kubernetes.io/version: 35.0.2
-    helm.sh/chart: nextcloud-9.4.3
+    app.kubernetes.io/version: 35.0.3
+    helm.sh/chart: nextcloud-9.4.5
   name: nextcloud-nextcloud-data
   namespace: nextcloud
 spec:
