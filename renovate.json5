@@ -8,13 +8,28 @@
   "prConcurrentLimit": 0,
   "branchConcurrentLimit": 0,
   "minimumReleaseAge": "14 days",
+  "packageRules": [
+    {
+      // no release timestamps available: docker hub refuses tag pages > 10 for anonymous requests (nightly/branch
+      // tags push releases out of reach) and ghcr provides none at all
+      "matchPackageNames": [
+        "homeassistant/home-assistant",
+        "rclone/rclone",
+        "ghcr.io/mealie-recipes/mealie",
+        "ghcr.io/immich-app/immich-charts/immich"
+      ],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    }
+  ],
   "customManagers": [
     {
       "customType": "regex",
       "managerFilePatterns": ["**/*.nix"],
       "matchStrings": [
         "\\s*image = \".+?:(?<currentValue>.+?)\"; # (?<datasource>.+?)\/(?<depName>.+?)@(?<versioning>.*)"
-      ]
+      ],
+      // alias semver-strict: only plain X.Y.Z tags, ignoring dev/beta/branch tags that semver-coerced would coerce into releases
+      "versioningTemplate": "{{#if (equals versioning 'semver-strict')}}regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)${{else}}{{{versioning}}}{{/if}}"
     },
     {
       "customType": "regex",
