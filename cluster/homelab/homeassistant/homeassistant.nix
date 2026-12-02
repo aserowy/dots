@@ -26,17 +26,17 @@ in
               storage: 1Gi
       ''
       ''
-        APIVERSION: V1
-        KIND: PERSISTENTVOLUMECLAIM
-        METADATA:
-          NAME: HOMEASSISTANT-ENCRYPTED-PVC
-        SPEC:
-          STORAGECLASSNAME: "LONGHORN-ENCRYPTED"
-          ACCESSMODES:
-            - READWRITEONCE
-          RESOURCES:
-            REQUESTS:
-              STORAGE: 1GI
+        apiVersion: v1
+        kind: PersistentVolumeClaim
+        metadata:
+          name: homeassistant-encrypted-pvc
+        spec:
+          storageClassName: "longhorn-encrypted"
+          accessModes:
+            - ReadWriteOnce
+          resources:
+            requests:
+              storage: 1Gi
       ''
     ];
 

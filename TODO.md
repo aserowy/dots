@@ -20,7 +20,7 @@ Ground rules:
 
 ## 0. Preparation (storage)
 
-- [ ] Test encryption on every node (creates a 10Mi encrypted test volume per node, prints `OK <node>`):
+- [x] Test encryption on every node (creates a 10Mi encrypted test volume per node, prints `OK <node>`):
       ```sh
       for node in $(kubectl get nodes -o jsonpath='{.items[*].metadata.name}'); do
       kubectl apply -n default -f - <<EOF
@@ -66,7 +66,7 @@ Ground rules:
         kubectl delete -n default pod/enc-test-$node pvc/enc-test-$node
       done
       ```
-- [ ] Create storage class `longhorn-encrypted-nobackup`. In `cluster/homelab/storage.nix`, inside
+- [x] Create storage class `longhorn-encrypted-nobackup`. In `cluster/homelab/storage.nix`, inside
       `storageClasses = { ... }`, add next to `longhorn-encrypted`:
       ```nix
         longhorn-encrypted-nobackup = {
@@ -105,7 +105,7 @@ Ground rules:
       argocd app sync storage
       kubectl get sc
       ```
-- [ ] Optional: `reclaimPolicy = "Retain";` for both encrypted classes. Add the line to `longhorn-encrypted` and
+- [x] Optional: `reclaimPolicy = "Retain";` for both encrypted classes. Add the line to `longhorn-encrypted` and
       `longhorn-encrypted-nobackup` in `cluster/homelab/storage.nix` (next to `allowVolumeExpansion`), then:
       ```sh
       git add cluster/homelab/storage.nix
@@ -142,7 +142,7 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
 
 ### 3.1 Postgres `homeassistant-pg17`
 
-- [ ] In `cluster/homelab/homeassistant/homeassistant.nix`, replace `storage.size = "8Gi";` of
+- [x] In `cluster/homelab/homeassistant/homeassistant.nix`, replace `storage.size = "8Gi";` of
       `homeassistant-pg17` with:
       ```nix
           storage = {
@@ -156,7 +156,7 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
       git push
       ```
       Wait for homelab, then `argocd app sync homeassistant`.
-- [ ] Destroy the replica (the operator recreates it on `longhorn-encrypted`):
+- [x] Destroy the replica (the operator recreates it on `longhorn-encrypted`):
       ```sh
       NS=homeassistant; C=homeassistant-pg17
       kubectl cnpg status $C -n $NS
@@ -164,7 +164,7 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
       echo "destroying replica $REPLICA"
       kubectl cnpg destroy $C ${REPLICA##*-} -n $NS
       ```
-- [ ] Wait until in sync: `READY 2/2`, `Cluster in healthy state`, no `-join-` pod. In the status output the new
+- [x] Wait until in sync: `READY 2/2`, `Cluster in healthy state`, no `-join-` pod. In the status output the new
       instance is `streaming` with lag `0`:
       ```sh
       kubectl get cluster homeassistant-pg17 -n homeassistant -w
@@ -172,7 +172,7 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
       ```sh
       kubectl cnpg status homeassistant-pg17 -n homeassistant
       ```
-- [ ] Promote the new replica, then destroy the old primary:
+- [x] Promote the new replica, then destroy the old primary:
       ```sh
       NS=homeassistant; C=homeassistant-pg17
       OLD=$(kubectl get cluster $C -n $NS -o jsonpath='{.status.currentPrimary}')
@@ -182,7 +182,7 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
       kubectl wait cluster/$C -n $NS --for=jsonpath='{.status.currentPrimary}'=$NEW --timeout=10m
       kubectl cnpg destroy $C ${OLD##*-} -n $NS
       ```
-- [ ] Wait until in sync again (same check as above), then verify all instances are encrypted:
+- [x] Wait until in sync again (same check as above), then verify all instances are encrypted:
       ```sh
       kubectl get pvc -n homeassistant -l cnpg.io/cluster=homeassistant-pg17 \
         -o custom-columns=NAME:.metadata.name,SC:.spec.storageClassName,STATUS:.status.phase
@@ -190,7 +190,7 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
 
 ### 3.2 Volumes `homeassistant-pvc`, `zigbee2mqtt-pvc` (copy) and `mosquitto-pvc` (recreate)
 
-- [ ] **Commit 1:** create the new PVCs next to the old ones.
+- [x] **Commit 1:** create the new PVCs next to the old ones.
       In `cluster/homelab/homeassistant/homeassistant.nix`, add to `yamls` after the `${homeassistant-pvc}` block:
       ```nix
             ''
