@@ -25,6 +25,19 @@ in
             requests:
               storage: 1Gi
       ''
+      ''
+        APIVERSION: V1
+        KIND: PERSISTENTVOLUMECLAIM
+        METADATA:
+          NAME: HOMEASSISTANT-ENCRYPTED-PVC
+        SPEC:
+          STORAGECLASSNAME: "LONGHORN-ENCRYPTED"
+          ACCESSMODES:
+            - READWRITEONCE
+          RESOURCES:
+            REQUESTS:
+              STORAGE: 1GI
+      ''
     ];
 
     resources = {

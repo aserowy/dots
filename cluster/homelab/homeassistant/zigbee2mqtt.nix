@@ -25,6 +25,19 @@ in
             requests:
               storage: 1Gi
       ''
+      ''
+        apiVersion: v1
+        kind: PersistentVolumeClaim
+        metadata:
+          name: zigbee2mqtt-encrypted-pvc
+        spec:
+          storageClassName: "longhorn-encrypted"
+          accessModes:
+            - ReadWriteOnce
+          resources:
+            requests:
+              storage: 1Gi
+      ''
     ];
 
     resources = {
