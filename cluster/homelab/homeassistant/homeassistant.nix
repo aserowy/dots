@@ -37,7 +37,11 @@ in
             name = "trixie";
             major = 17;
           };
-          storage.size = "8Gi";
+
+          storage = {
+            size = "8Gi";
+            storageClass = "longhorn-encrypted";
+          };
 
           bootstrap.initdb = {
             owner = "homeassistant";
