@@ -5,7 +5,7 @@
 }:
 let
   homeassistant-cm = "homeassistant-cm";
-  homeassistant-pvc = "homeassistant-pvc";
+  homeassistant-pvc = "homeassistant-encrypted-pvc";
 in
 {
   applications."${application}" = {
@@ -17,19 +17,6 @@ in
         kind: PersistentVolumeClaim
         metadata:
           name: ${homeassistant-pvc}
-        spec:
-          storageClassName: "longhorn"
-          accessModes:
-            - ReadWriteOnce
-          resources:
-            requests:
-              storage: 1Gi
-      ''
-      ''
-        apiVersion: v1
-        kind: PersistentVolumeClaim
-        metadata:
-          name: homeassistant-encrypted-pvc
         spec:
           storageClassName: "longhorn-encrypted"
           accessModes:

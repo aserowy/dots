@@ -5,7 +5,7 @@
 }:
 let
   zigbee2mqtt-cm = "zigbee2mqtt-cm";
-  zigbee2mqtt-pvc = "zigbee2mqtt-pvc";
+  zigbee2mqtt-pvc = "zigbee2mqtt-encrypted-pvc";
 in
 {
   applications."${application}" = {
@@ -17,19 +17,6 @@ in
         kind: PersistentVolumeClaim
         metadata:
           name: ${zigbee2mqtt-pvc}
-        spec:
-          storageClassName: "longhorn"
-          accessModes:
-            - ReadWriteOnce
-          resources:
-            requests:
-              storage: 1Gi
-      ''
-      ''
-        apiVersion: v1
-        kind: PersistentVolumeClaim
-        metadata:
-          name: zigbee2mqtt-encrypted-pvc
         spec:
           storageClassName: "longhorn-encrypted"
           accessModes:

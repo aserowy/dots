@@ -5,7 +5,7 @@
 }:
 let
   mosquitto-cm = "mosquitto-config";
-  mosquitto-pvc = "mosquitto-pvc";
+  mosquitto-pvc = "mosquitto-encrypted-pvc";
 in
 {
   applications."${application}" = {
@@ -18,7 +18,7 @@ in
         metadata:
           name: ${mosquitto-pvc}
         spec:
-          storageClassName: "longhorn-nobackup"
+          storageClassName: "longhorn-encrypted-nobackup"
           accessModes:
             - ReadWriteOnce
           resources:
