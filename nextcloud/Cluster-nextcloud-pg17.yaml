@@ -27,3 +27,4 @@ spec:
       memory: 400Mi
   storage:
     size: 4Gi
+    storageClass: longhorn-encrypted
