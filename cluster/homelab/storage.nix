@@ -162,6 +162,7 @@ in
           metadata.name = "longhorn-encrypted";
           provisioner = "driver.longhorn.io";
           allowVolumeExpansion = true;
+          reclaimPolicy = "Retain";
           parameters = {
             dataEngine = "v1";
             dataLocality = "best-effort";
@@ -171,6 +172,33 @@ in
             fsType = "ext4";
             numberOfReplicas = "2";
             recurringJobSelector = "[{\"name\":\"backup\",\"isGroup\":true}]";
+            staleReplicaTimeout = "30";
+            unmapMarkSnapChainRemoved = "ignored";
+
+            "csi.storage.k8s.io/provisioner-secret-name" = "longhorn-encryption-secret";
+            "csi.storage.k8s.io/provisioner-secret-namespace" = "longhorn-system";
+            "csi.storage.k8s.io/node-stage-secret-name" = "longhorn-encryption-secret";
+            "csi.storage.k8s.io/node-stage-secret-namespace" = "longhorn-system";
+            "csi.storage.k8s.io/node-publish-secret-name" = "longhorn-encryption-secret";
+            "csi.storage.k8s.io/node-publish-secret-namespace" = "longhorn-system";
+            "csi.storage.k8s.io/node-expand-secret-name" = "longhorn-encryption-secret";
+            "csi.storage.k8s.io/node-expand-secret-namespace" = "longhorn-system";
+          };
+        };
+
+        longhorn-encrypted-nobackup = {
+          metadata.name = "longhorn-encrypted-nobackup";
+          provisioner = "driver.longhorn.io";
+          allowVolumeExpansion = true;
+          reclaimPolicy = "Retain";
+          parameters = {
+            dataEngine = "v1";
+            dataLocality = "disabled";
+            disableRevisionCounter = "true";
+            encrypted = "true";
+            fromBackup = "";
+            fsType = "ext4";
+            numberOfReplicas = "2";
             staleReplicaTimeout = "30";
             unmapMarkSnapChainRemoved = "ignored";
 
