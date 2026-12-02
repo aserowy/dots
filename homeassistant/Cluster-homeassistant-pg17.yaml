@@ -27,3 +27,4 @@ spec:
       memory: 500Mi
   storage:
     size: 8Gi
+    storageClass: longhorn-encrypted
