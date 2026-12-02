@@ -15,5 +15,5 @@ spec:
   resources:
     requests:
       storage: 2Gi
-  storageClassName: longhorn-nobackup
+  storageClassName: longhorn-encrypted-nobackup
   volumeMode: Filesystem

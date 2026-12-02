@@ -1,12 +1,12 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: paperless-data-pvc
+  name: paperless-consume-encrypted-pvc
   namespace: paperless
 spec:
   accessModes:
     - ReadWriteOnce
   resources:
     requests:
-      storage: 8Gi
-  storageClassName: longhorn
+      storage: 200Mi
+  storageClassName: longhorn-encrypted-nobackup

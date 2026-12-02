@@ -124,10 +124,10 @@ spec:
           name: export
         - name: consume
           persistentVolumeClaim:
-            claimName: paperless-consume-pvc
+            claimName: paperless-consume-encrypted-pvc
         - name: data
           persistentVolumeClaim:
-            claimName: paperless-data-pvc
+            claimName: paperless-data-encrypted-pvc
         - name: media
           persistentVolumeClaim:
-            claimName: paperless-media-pvc
+            claimName: paperless-media-encrypted-pvc
