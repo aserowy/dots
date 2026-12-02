@@ -15,7 +15,7 @@ spec:
     kind: ClusterImageCatalog
     major: 18
     name: trixie
-  instances: 1
+  instances: 2
   managed:
     services:
       disabledDefaultServices:
@@ -38,3 +38,4 @@ spec:
       memory: 400Mi
   storage:
     size: 1Gi
+    storageClass: longhorn-encrypted
