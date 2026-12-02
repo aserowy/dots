@@ -184,10 +184,10 @@ spec:
       volumes:
         - name: nextcloud-main
           persistentVolumeClaim:
-            claimName: nextcloud-nextcloud
+            claimName: nextcloud-encrypted-pvc
         - name: nextcloud-data
           persistentVolumeClaim:
-            claimName: nextcloud-nextcloud-data
+            claimName: nextcloud-data-encrypted-pvc
         - configMap:
             name: nextcloud-config
           name: nextcloud-config
