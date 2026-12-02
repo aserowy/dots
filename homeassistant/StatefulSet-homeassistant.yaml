@@ -114,7 +114,7 @@ spec:
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: homeassistant-pvc
+            claimName: homeassistant-encrypted-pvc
         - configMap:
             name: homeassistant-cm
           name: config

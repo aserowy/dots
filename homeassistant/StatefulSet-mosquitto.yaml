@@ -43,7 +43,7 @@ spec:
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: mosquitto-pvc
+            claimName: mosquitto-encrypted-pvc
         - configMap:
             name: mosquitto-config
           name: config

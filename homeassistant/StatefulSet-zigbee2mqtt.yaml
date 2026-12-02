@@ -99,7 +99,7 @@ spec:
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: zigbee2mqtt-pvc
+            claimName: zigbee2mqtt-encrypted-pvc
         - configMap:
             name: zigbee2mqtt-cm
           name: config

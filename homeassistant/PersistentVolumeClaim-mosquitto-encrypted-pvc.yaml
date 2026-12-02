@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: mosquitto-pvc
+  name: mosquitto-encrypted-pvc
   namespace: homeassistant
 spec:
   accessModes:
@@ -9,4 +9,4 @@ spec:
   resources:
     requests:
       storage: 1Gi
-  storageClassName: longhorn-nobackup
+  storageClassName: longhorn-encrypted-nobackup
