@@ -20,7 +20,11 @@ in
             name = "trixie";
             major = 17;
           };
-          storage.size = "2Gi";
+
+          storage = {
+            size = "2Gi";
+            storageClass = "longhorn-encrypted";
+          };
 
           bootstrap.initdb = {
             owner = "paperless";

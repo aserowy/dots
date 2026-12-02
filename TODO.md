@@ -234,14 +234,14 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
       kubectl get pvc -n homeassistant homeassistant-encrypted-pvc zigbee2mqtt-encrypted-pvc
       ```
       Both must be `Bound`.
-- [ ] Pause ArgoCD and stop all workloads (Postgres keeps running, it is not a deploy/sts):
+- [x] Pause ArgoCD and stop all workloads (Postgres keeps running, it is not a deploy/sts):
       ```sh
       argocd app set apps --sync-policy none
       argocd app set homeassistant --sync-policy none
       kubectl scale deploy,sts --all -n homeassistant --replicas=0
       kubectl wait pod -n homeassistant -l 'app.kubernetes.io/name in (homeassistant,zigbee2mqtt,mosquitto)' --for=delete --timeout=5m
       ```
-- [ ] Copy and verify `homeassistant-pvc` → `homeassistant-encrypted-pvc`:
+- [x] Copy and verify `homeassistant-pvc` → `homeassistant-encrypted-pvc`:
       ```sh
       kubectl apply -n homeassistant -f - <<'EOF'
       apiVersion: v1
@@ -282,7 +282,7 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
       ```sh
       kubectl delete pod -n homeassistant pvc-migrate
       ```
-- [ ] Copy and verify `zigbee2mqtt-pvc` → `zigbee2mqtt-encrypted-pvc`:
+- [x] Copy and verify `zigbee2mqtt-pvc` → `zigbee2mqtt-encrypted-pvc`:
       ```sh
       kubectl apply -n homeassistant -f - <<'EOF'
       apiVersion: v1
@@ -323,11 +323,11 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
       ```sh
       kubectl delete pod -n homeassistant pvc-migrate
       ```
-- [ ] Delete the not-backed-up mosquitto PVC (retained MQTT messages are lost, devices republish):
+- [x] Delete the not-backed-up mosquitto PVC (retained MQTT messages are lost, devices republish):
       ```sh
       kubectl delete pvc -n homeassistant mosquitto-pvc
       ```
-- [ ] **Commit 2:** switch to the new PVCs.
+- [x] **Commit 2:** switch to the new PVCs.
       In `cluster/homelab/homeassistant/homeassistant.nix`:
       - `homeassistant-pvc = "homeassistant-pvc";` → `homeassistant-pvc = "homeassistant-encrypted-pvc";`
       - in the `${homeassistant-pvc}` block: `storageClassName: "longhorn"` → `storageClassName: "longhorn-encrypted"`
@@ -346,14 +346,14 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
       git commit -s -m "cluster: migrate homeassistant pvcs to encrypted"
       git push
       ```
-- [ ] Wait for homelab, then resume ArgoCD (restores replicas, recreates `mosquitto-pvc`, prunes the old PVCs):
+- [x] Wait for homelab, then resume ArgoCD (restores replicas, recreates `mosquitto-pvc`, prunes the old PVCs):
       ```sh
       argocd app set apps --sync-policy automated --auto-prune --self-heal
       argocd app sync apps
       argocd app sync homeassistant
       argocd app get homeassistant | grep -i "sync policy"
       ```
-- [ ] Verify:
+- [x] Verify:
       ```sh
       kubectl get pvc -n homeassistant -o custom-columns=NAME:.metadata.name,SC:.spec.storageClassName,STATUS:.status.phase
       kubectl get pods -n homeassistant
