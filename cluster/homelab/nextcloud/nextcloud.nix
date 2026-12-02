@@ -145,7 +145,11 @@
             name = "trixie";
             major = 17;
           };
-          storage.size = "4Gi";
+
+          storage = {
+            size = "4Gi";
+            storageClass = "longhorn-encrypted";
+          };
 
           bootstrap.initdb = {
             owner = "nextcloud";
