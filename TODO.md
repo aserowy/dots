@@ -365,7 +365,7 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
 
 ### 4.1 Postgres `paperless-pg17`
 
-- [ ] In `cluster/homelab/paperless/paperless.nix`, replace `storage.size = "2Gi";` of `paperless-pg17` with:
+- [x] In `cluster/homelab/paperless/paperless.nix`, replace `storage.size = "2Gi";` of `paperless-pg17` with:
       ```nix
           storage = {
             size = "2Gi";
@@ -378,7 +378,7 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
       git push
       ```
       Wait for homelab, then `argocd app sync paperless`.
-- [ ] Destroy the replica:
+- [x] Destroy the replica:
       ```sh
       NS=paperless; C=paperless-pg17
       kubectl cnpg status $C -n $NS
@@ -386,14 +386,14 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
       echo "destroying replica $REPLICA"
       kubectl cnpg destroy $C ${REPLICA##*-} -n $NS
       ```
-- [ ] Wait until in sync (`READY 2/2`, healthy, new instance `streaming`, lag `0`):
+- [x] Wait until in sync (`READY 2/2`, healthy, new instance `streaming`, lag `0`):
       ```sh
       kubectl get cluster paperless-pg17 -n paperless -w
       ```
       ```sh
       kubectl cnpg status paperless-pg17 -n paperless
       ```
-- [ ] Promote the new replica, then destroy the old primary:
+- [x] Promote the new replica, then destroy the old primary:
       ```sh
       NS=paperless; C=paperless-pg17
       OLD=$(kubectl get cluster $C -n $NS -o jsonpath='{.status.currentPrimary}')
@@ -403,7 +403,7 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
       kubectl wait cluster/$C -n $NS --for=jsonpath='{.status.currentPrimary}'=$NEW --timeout=10m
       kubectl cnpg destroy $C ${OLD##*-} -n $NS
       ```
-- [ ] Wait until in sync again, then:
+- [x] Wait until in sync again, then:
       ```sh
       kubectl get pvc -n paperless -l cnpg.io/cluster=paperless-pg17 \
         -o custom-columns=NAME:.metadata.name,SC:.spec.storageClassName,STATUS:.status.phase
@@ -411,7 +411,7 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
 
 ### 4.2 Volumes `paperless-data-pvc`, `paperless-media-pvc` (copy), consume + valkey (recreate)
 
-- [ ] **Commit 1:** in `cluster/homelab/paperless/paperless.nix`, add to `yamls` after the
+- [x] **Commit 1:** in `cluster/homelab/paperless/paperless.nix`, add to `yamls` after the
       `${paperless-media-pvc}` block:
       ```nix
             ''
@@ -451,22 +451,22 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
       argocd app sync paperless
       kubectl get pvc -n paperless paperless-data-encrypted-pvc paperless-media-encrypted-pvc
       ```
-- [ ] Consume folder must be empty (no unprocessed documents). The command prints nothing if empty:
+- [x] Consume folder must be empty (no unprocessed documents). The command prints nothing if empty:
       ```sh
       kubectl exec -n paperless sts/paperless -- ls -A /usr/src/paperless/consume
       ```
-- [ ] Note the valkey PVC name(s):
+- [x] Note the valkey PVC name(s):
       ```sh
       kubectl get pvc -n paperless -o custom-columns=NAME:.metadata.name,SC:.spec.storageClassName | grep nobackup
       ```
-- [ ] Pause ArgoCD and stop all workloads:
+- [x] Pause ArgoCD and stop all workloads:
       ```sh
       argocd app set apps --sync-policy none
       argocd app set paperless --sync-policy none
       kubectl scale deploy,sts --all -n paperless --replicas=0
       kubectl get pods -n paperless -w    # wait until only paperless-pg17-* is left
       ```
-- [ ] Copy and verify `paperless-data-pvc` → `paperless-data-encrypted-pvc`:
+- [x] Copy and verify `paperless-data-pvc` → `paperless-data-encrypted-pvc`:
       ```sh
       kubectl apply -n paperless -f - <<'EOF'
       apiVersion: v1
@@ -507,7 +507,7 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
       ```sh
       kubectl delete pod -n paperless pvc-migrate
       ```
-- [ ] Copy and verify `paperless-media-pvc` → `paperless-media-encrypted-pvc`:
+- [x] Copy and verify `paperless-media-pvc` → `paperless-media-encrypted-pvc`:
       ```sh
       kubectl apply -n paperless -f - <<'EOF'
       apiVersion: v1
@@ -548,13 +548,13 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
       ```sh
       kubectl delete pod -n paperless pvc-migrate
       ```
-- [ ] Delete all not-backed-up PVCs (consume + valkey):
+- [x] Delete all not-backed-up PVCs (consume + valkey):
       ```sh
       for pvc in $(kubectl get pvc -n paperless -o jsonpath='{range .items[?(@.spec.storageClassName=="longhorn-nobackup")]}{.metadata.name}{"\n"}{end}'); do
         kubectl delete pvc -n paperless $pvc
       done
       ```
-- [ ] **Commit 2:** in `cluster/homelab/paperless/paperless.nix`:
+- [x] **Commit 2:** in `cluster/homelab/paperless/paperless.nix`:
       - `paperless-data-pvc = "paperless-data-pvc";` → `paperless-data-pvc = "paperless-data-encrypted-pvc";`
       - `paperless-media-pvc = "paperless-media-pvc";` → `paperless-media-pvc = "paperless-media-encrypted-pvc";`
       - in the `${paperless-data-pvc}` and `${paperless-media-pvc}` blocks:

@@ -4,9 +4,9 @@
   ...
 }:
 let
-  paperless-consume-pvc = "paperless-consume-pvc";
-  paperless-data-pvc = "paperless-data-pvc";
-  paperless-media-pvc = "paperless-media-pvc";
+  paperless-consume-pvc = "paperless-consume-encrypted-pvc";
+  paperless-data-pvc = "paperless-data-encrypted-pvc";
+  paperless-media-pvc = "paperless-media-encrypted-pvc";
 in
 {
   applications."${application}" = {
@@ -780,7 +780,7 @@ in
         apiVersion: v1
         kind: PersistentVolumeClaim
         metadata:
-          name: paperless-data-encrypted-pvc
+          name: ${paperless-data-pvc}
         spec:
           storageClassName: "longhorn-encrypted"
           accessModes:
@@ -793,7 +793,7 @@ in
         apiVersion: v1
         kind: PersistentVolumeClaim
         metadata:
-          name: paperless-media-encrypted-pvc
+          name: ${paperless-media-pvc}
         spec:
           storageClassName: "longhorn-encrypted"
           accessModes:
@@ -808,38 +808,12 @@ in
         metadata:
           name: ${paperless-consume-pvc}
         spec:
-          storageClassName: "longhorn-nobackup"
+          storageClassName: "longhorn-encrypted-nobackup"
           accessModes:
             - ReadWriteOnce
           resources:
             requests:
               storage: 200Mi
-      ''
-      ''
-        apiVersion: v1
-        kind: PersistentVolumeClaim
-        metadata:
-          name: ${paperless-data-pvc}
-        spec:
-          storageClassName: "longhorn"
-          accessModes:
-            - ReadWriteOnce
-          resources:
-            requests:
-              storage: 8Gi
-      ''
-      ''
-        apiVersion: v1
-        kind: PersistentVolumeClaim
-        metadata:
-          name: ${paperless-media-pvc}
-        spec:
-          storageClassName: "longhorn"
-          accessModes:
-            - ReadWriteOnce
-          resources:
-            requests:
-              storage: 5Gi
       ''
     ];
   };

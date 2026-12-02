@@ -24,7 +24,7 @@
 
         persistence = {
           enabled = true;
-          storageClass = "longhorn-nobackup";
+          storageClass = "longhorn-encrypted-nobackup";
           size = "2Gi";
         };
       };
