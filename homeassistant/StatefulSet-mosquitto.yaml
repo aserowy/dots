@@ -14,7 +14,7 @@ spec:
         app.kubernetes.io/name: mosquitto
     spec:
       containers:
-        - image: docker.io/eclipse-mosquitto:2.0.22
+        - image: docker.io/eclipse-mosquitto:2.0.23
           name: mosquitto
           ports:
             - containerPort: 1883
