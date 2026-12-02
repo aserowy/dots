@@ -120,11 +120,10 @@
 
         persistence = {
           enabled = true;
-          storageClass = "longhorn";
+          existingClaim = "nextcloud-encrypted-pvc";
           nextcloudData = {
             enabled = true;
-            storageClass = "longhorn";
-            size = "20Gi";
+            existingClaim = "nextcloud-data-encrypted-pvc";
           };
         };
 
