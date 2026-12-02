@@ -76,14 +76,18 @@ in
 
       clusters.immich-pg18 = {
         spec = {
-          instances = 1;
+          instances = 2;
           imageCatalogRef = {
             apiGroup = "postgresql.cnpg.io";
             kind = "ClusterImageCatalog";
             name = "trixie";
             major = 18;
           };
-          storage.size = "1Gi";
+
+          storage = {
+            size = "1Gi";
+            storageClass = "longhorn-encrypted";
+          };
 
           bootstrap.initdb = {
             owner = "immich";
