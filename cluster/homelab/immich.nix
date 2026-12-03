@@ -59,7 +59,7 @@ in
           };
         };
 
-        immich.persistence.library.existingClaim = "immich-library-pvc";
+        immich.persistence.library.existingClaim = "immich-library-encrypted-pvc";
 
         valkey = {
           enabled = true;
