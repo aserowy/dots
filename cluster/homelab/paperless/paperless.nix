@@ -78,7 +78,7 @@ in
               containers = [
                 {
                   name = "paperless";
-                  image = "docker.io/paperlessngx/paperless-ngx:3.5.0"; # docker/paperlessngx/paperless-ngx@semver-coerced
+                  image = "docker.io/paperlessngx/paperless-ngx:3.5.1"; # docker/paperlessngx/paperless-ngx@semver-coerced
                   securityContext = {
                     allowPrivilegeEscalation = false;
                     readOnlyRootFilesystem = true;
