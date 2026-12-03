@@ -2,11 +2,14 @@
 let
   namespace = "adguard";
 
-  # NOTE: resolvers are pinned in the cilium dns egress rule, thus only plain IPv4 is supported
+  # NOTE: resolvers are pinned in the cilium egress rule, thus only plain IPv4 is supported
   upstreamDns = [ "1.1.1.1" ];
   localPtrUpstreams = [ "192.168.178.1" ];
 
-  # NOTE: egress to all filter list hosts is allowed via toFQDNs
+  filterHostCidrs = {
+    "adguardteam.github.io" = [ "185.199.108.0/22" ];
+  };
+
   filters = [
     {
       name = "AdGuard DNS filter";
@@ -37,16 +40,19 @@ let
       ]
       (builtins.readFile ./adguard-config.yaml);
 
-  filterHosts = lib.unique (
-    map (
+  filterCidrs = lib.unique (
+    lib.concatMap (
       filter:
       let
         match = builtins.match "https://([^/:]+)(/.*)?" filter.url;
+        host = builtins.head match;
       in
-      if match != null then
-        builtins.head match
-      else
+      if match == null then
         throw "adguard: filter url '${filter.url}' must be https to derive cilium egress rules"
+      else if !(filterHostCidrs ? ${host}) then
+        throw "adguard: filter host '${host}' is missing in filterHostCidrs"
+      else
+        filterHostCidrs.${host}
     ) filters
   );
 
@@ -355,8 +361,6 @@ in
           ];
           egress = [
             {
-              # NOTE: pin dns egress to configured upstreams, to not let the pod choose the
-              # resolvers trusted by the cilium dns proxy for toFQDNs
               toCIDR = upstreamCidrs;
               toPorts = [
                 {
@@ -366,13 +370,11 @@ in
                       protocol = "UDP";
                     }
                   ];
-                  # NOTE: route upstream lookups through cilium dns proxy to enable toFQDNs
-                  rules.dns = [ { matchPattern = "*"; } ];
                 }
               ];
             }
             {
-              toFQDNs = map (host: { matchName = host; }) filterHosts;
+              toCIDR = filterCidrs;
               toPorts = [
                 {
                   ports = [
