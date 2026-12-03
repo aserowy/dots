@@ -23,18 +23,6 @@ in
             requests:
               storage: 120Gi
       ''
-      ''
-        apiVersion: v1
-        kind: PersistentVolumeClaim
-        metadata:
-          name: immich-library-pvc
-        spec:
-          accessModes:
-            - ReadWriteOnce
-          resources:
-            requests:
-              storage: 120Gi
-      ''
     ];
 
     helm.releases.immich = {
