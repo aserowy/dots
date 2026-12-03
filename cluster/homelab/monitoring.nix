@@ -60,7 +60,7 @@ in
             replicas = 2;
             secrets = [ "alertmanager-acs-secret" ];
             storage.volumeClaimTemplate.spec = {
-              storageClassName = "longhorn";
+              storageClassName = "longhorn-encrypted";
               resources.requests.storage = "2Gi";
             };
           };
@@ -99,7 +99,7 @@ in
             scrapeInterval = "60s";
 
             storageSpec.volumeClaimTemplate.spec = {
-              storageClassName = "longhorn-nobackup";
+              storageClassName = "longhorn-encrypted-nobackup";
               resources.requests.storage = "15Gi";
             };
 
