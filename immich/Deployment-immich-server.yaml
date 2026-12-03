@@ -92,4 +92,4 @@ spec:
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: immich-library-pvc
+            claimName: immich-library-encrypted-pvc
