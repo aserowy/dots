@@ -27,15 +27,7 @@ in
           storageOverProvisioningPercentage = "75";
         };
 
-        persistence = {
-          # NOTE: better performance and less strain on network
-          defaultClassReplicaCount = 2;
-          reclaimPolicy = "Retain";
-          recurringJobSelector = {
-            enable = true;
-            jobList = "[{\"name\":\"backup\",\"isGroup\":true}]";
-          };
-        };
+        persistence.defaultClass = false;
 
         # NOTE: must be disabled for helm deployments inside argo cd
         preUpgradeChecker.jobEnabled = false;
@@ -159,7 +151,10 @@ in
 
       storageClasses = {
         longhorn-encrypted = {
-          metadata.name = "longhorn-encrypted";
+          metadata = {
+            name = "longhorn-encrypted";
+            annotations."storageclass.kubernetes.io/is-default-class" = "true";
+          };
           provisioner = "driver.longhorn.io";
           allowVolumeExpansion = true;
           reclaimPolicy = "Retain";
@@ -210,22 +205,6 @@ in
             "csi.storage.k8s.io/node-publish-secret-namespace" = "longhorn-system";
             "csi.storage.k8s.io/node-expand-secret-name" = "longhorn-encryption-secret";
             "csi.storage.k8s.io/node-expand-secret-namespace" = "longhorn-system";
-          };
-        };
-
-        longhorn-nobackup = {
-          metadata.name = "longhorn-nobackup";
-          provisioner = "driver.longhorn.io";
-          allowVolumeExpansion = true;
-          parameters = {
-            dataEngine = "v1";
-            dataLocality = "disabled";
-            disableRevisionCounter = "true";
-            fromBackup = "";
-            fsType = "ext4";
-            numberOfReplicas = "2";
-            staleReplicaTimeout = "30";
-            unmapMarkSnapChainRemoved = "ignored";
           };
         };
       };
