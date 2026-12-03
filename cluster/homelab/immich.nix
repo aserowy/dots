@@ -14,6 +14,19 @@ in
         apiVersion: v1
         kind: PersistentVolumeClaim
         metadata:
+          name: immich-library-encrypted-pvc
+        spec:
+          storageClassName: "longhorn-encrypted"
+          accessModes:
+            - ReadWriteOnce
+          resources:
+            requests:
+              storage: 120Gi
+      ''
+      ''
+        apiVersion: v1
+        kind: PersistentVolumeClaim
+        metadata:
           name: immich-library-pvc
         spec:
           accessModes:
