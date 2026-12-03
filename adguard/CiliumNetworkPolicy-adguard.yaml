@@ -12,11 +12,8 @@ spec:
         - ports:
             - port: "53"
               protocol: UDP
-          rules:
-            dns:
-              - matchPattern: '*'
-    - toFQDNs:
-        - matchName: adguardteam.github.io
+    - toCIDR:
+        - 185.199.108.0/22
       toPorts:
         - ports:
             - port: "443"
