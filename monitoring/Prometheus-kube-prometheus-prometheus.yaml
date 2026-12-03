@@ -96,7 +96,7 @@ spec:
         resources:
           requests:
             storage: 15Gi
-        storageClassName: longhorn-nobackup
+        storageClassName: longhorn-encrypted-nobackup
   tsdb:
     outOfOrderTimeWindow: 0s
   version: v3.16.0-distroless
