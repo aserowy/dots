@@ -571,7 +571,7 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
       git commit -s -m "cluster: migrate paperless pvcs to encrypted"
       git push
       ```
-- [ ] Wait for homelab, then resume ArgoCD:
+- [x] Wait for homelab, then resume ArgoCD:
       ```sh
       argocd app set apps --sync-policy automated --auto-prune --self-heal
       argocd app sync apps
@@ -584,7 +584,7 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
       kubectl delete sts -n paperless valkey --cascade=orphan
       argocd app sync paperless
       ```
-- [ ] Verify:
+- [x] Verify:
       ```sh
       kubectl get pvc -n paperless -o custom-columns=NAME:.metadata.name,SC:.spec.storageClassName,STATUS:.status.phase
       kubectl get pods -n paperless
@@ -595,7 +595,7 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
 
 ### 5.1 Postgres `immich-pg18` (1 → 2 instances)
 
-- [ ] In `cluster/homelab/immich.nix`, for `immich-pg18`: `instances = 1;` → `instances = 2;` and replace
+- [x] In `cluster/homelab/immich.nix`, for `immich-pg18`: `instances = 1;` → `instances = 2;` and replace
       `storage.size = "1Gi";` with:
       ```nix
           storage = {
@@ -609,14 +609,14 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
       git push
       ```
       Wait for homelab, then `argocd app sync immich`. The new replica is created on `longhorn-encrypted`.
-- [ ] Wait until in sync (`READY 2/2`, healthy, new instance `streaming`, lag `0`):
+- [x] Wait until in sync (`READY 2/2`, healthy, new instance `streaming`, lag `0`):
       ```sh
       kubectl get cluster immich-pg18 -n immich -w
       ```
       ```sh
       kubectl cnpg status immich-pg18 -n immich
       ```
-- [ ] Promote the new replica, then destroy the old primary (the operator creates a second encrypted instance):
+- [x] Promote the new replica, then destroy the old primary (the operator creates a second encrypted instance):
       ```sh
       NS=immich; C=immich-pg18
       OLD=$(kubectl get cluster $C -n $NS -o jsonpath='{.status.currentPrimary}')
@@ -626,7 +626,7 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
       kubectl wait cluster/$C -n $NS --for=jsonpath='{.status.currentPrimary}'=$NEW --timeout=10m
       kubectl cnpg destroy $C ${OLD##*-} -n $NS
       ```
-- [ ] Wait until in sync again, then:
+- [x] Wait until in sync again, then:
       ```sh
       kubectl get pvc -n immich -l cnpg.io/cluster=immich-pg18 \
         -o custom-columns=NAME:.metadata.name,SC:.spec.storageClassName,STATUS:.status.phase
@@ -770,7 +770,7 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
 
 ### 6.1 Postgres `nextcloud-pg17`
 
-- [ ] In `cluster/homelab/nextcloud/nextcloud.nix`, replace `storage.size = "4Gi";` of `nextcloud-pg17` with:
+- [x] In `cluster/homelab/nextcloud/nextcloud.nix`, replace `storage.size = "4Gi";` of `nextcloud-pg17` with:
       ```nix
           storage = {
             size = "4Gi";
@@ -783,7 +783,7 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
       git push
       ```
       Wait for homelab, then `argocd app sync nextcloud`.
-- [ ] Destroy the replica:
+- [x] Destroy the replica:
       ```sh
       NS=nextcloud; C=nextcloud-pg17
       kubectl cnpg status $C -n $NS
@@ -791,14 +791,14 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
       echo "destroying replica $REPLICA"
       kubectl cnpg destroy $C ${REPLICA##*-} -n $NS
       ```
-- [ ] Wait until in sync (`READY 2/2`, healthy, new instance `streaming`, lag `0`):
+- [x] Wait until in sync (`READY 2/2`, healthy, new instance `streaming`, lag `0`):
       ```sh
       kubectl get cluster nextcloud-pg17 -n nextcloud -w
       ```
       ```sh
       kubectl cnpg status nextcloud-pg17 -n nextcloud
       ```
-- [ ] Promote the new replica, then destroy the old primary:
+- [x] Promote the new replica, then destroy the old primary:
       ```sh
       NS=nextcloud; C=nextcloud-pg17
       OLD=$(kubectl get cluster $C -n $NS -o jsonpath='{.status.currentPrimary}')
@@ -808,7 +808,7 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
       kubectl wait cluster/$C -n $NS --for=jsonpath='{.status.currentPrimary}'=$NEW --timeout=10m
       kubectl cnpg destroy $C ${OLD##*-} -n $NS
       ```
-- [ ] Wait until in sync again, then:
+- [x] Wait until in sync again, then:
       ```sh
       kubectl get pvc -n nextcloud -l cnpg.io/cluster=nextcloud-pg17 \
         -o custom-columns=NAME:.metadata.name,SC:.spec.storageClassName,STATUS:.status.phase
@@ -816,11 +816,11 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
 
 ### 6.2 Volumes `nextcloud-nextcloud` and `nextcloud-nextcloud-data` (copy)
 
-- [ ] Check the live sizes. The commit below assumes `8Gi` and `20Gi`; adjust it if the output differs:
+- [x] Check the live sizes. The commit below assumes `8Gi` and `20Gi`; adjust it if the output differs:
       ```sh
       kubectl get pvc -n nextcloud nextcloud-nextcloud nextcloud-nextcloud-data
       ```
-- [ ] **Commit 1:** in `cluster/homelab/nextcloud/nextcloud.nix`, add inside `applications."${application}" = {`
+- [x] **Commit 1:** in `cluster/homelab/nextcloud/nextcloud.nix`, add inside `applications."${application}" = {`
       (above `helm.releases.nextcloud`):
       ```nix
           yamls = [
@@ -862,7 +862,7 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
       argocd app sync nextcloud
       kubectl get pvc -n nextcloud nextcloud-encrypted-pvc nextcloud-data-encrypted-pvc
       ```
-- [ ] Maintenance mode on, pause ArgoCD, suspend cron, stop nextcloud:
+- [x] Maintenance mode on, pause ArgoCD, suspend cron, stop nextcloud:
       ```sh
       kubectl exec -n nextcloud deploy/nextcloud -c nextcloud -- su -s /bin/sh www-data -c "php /var/www/html/occ maintenance:mode --on"
       argocd app set apps --sync-policy none
@@ -874,7 +874,7 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
       kubectl delete job -n nextcloud --all
       kubectl get pods -n nextcloud -w    # wait until no nextcloud-* (except pg, collabora, imaginary) is left
       ```
-- [ ] Copy and verify `nextcloud-nextcloud` → `nextcloud-encrypted-pvc`:
+- [x] Copy and verify `nextcloud-nextcloud` → `nextcloud-encrypted-pvc`:
       ```sh
       kubectl apply -n nextcloud -f - <<'EOF'
       apiVersion: v1
@@ -915,7 +915,7 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
       ```sh
       kubectl delete pod -n nextcloud pvc-migrate
       ```
-- [ ] Copy and verify `nextcloud-nextcloud-data` → `nextcloud-data-encrypted-pvc`:
+- [x] Copy and verify `nextcloud-nextcloud-data` → `nextcloud-data-encrypted-pvc`:
       ```sh
       kubectl apply -n nextcloud -f - <<'EOF'
       apiVersion: v1
@@ -956,7 +956,7 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
       ```sh
       kubectl delete pod -n nextcloud pvc-migrate
       ```
-- [ ] **Commit 2:** in `cluster/homelab/nextcloud/nextcloud.nix`, replace the `persistence` block with:
+- [x] **Commit 2:** in `cluster/homelab/nextcloud/nextcloud.nix`, replace the `persistence` block with:
       ```nix
               persistence = {
                 enabled = true;
@@ -972,7 +972,7 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
       git commit -s -m "cluster: migrate nextcloud pvcs to encrypted"
       git push
       ```
-- [ ] Wait for homelab, then resume ArgoCD (chart stops rendering its own PVCs, ArgoCD prunes them):
+- [x] Wait for homelab, then resume ArgoCD (chart stops rendering its own PVCs, ArgoCD prunes them):
       ```sh
       argocd app set apps --sync-policy automated --auto-prune --self-heal
       argocd app sync apps
@@ -980,14 +980,14 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
       argocd app get nextcloud | grep -i "sync policy"
       kubectl rollout status deploy/nextcloud -n nextcloud --timeout=10m
       ```
-- [ ] Unsuspend cron (if ArgoCD did not already) and turn maintenance mode off:
+- [x] Unsuspend cron (if ArgoCD did not already) and turn maintenance mode off:
       ```sh
       for cj in $(kubectl get cronjob -n nextcloud -o name); do
         kubectl patch -n nextcloud $cj -p '{"spec":{"suspend":false}}'
       done
       kubectl exec -n nextcloud deploy/nextcloud -c nextcloud -- su -s /bin/sh www-data -c "php /var/www/html/occ maintenance:mode --off"
       ```
-- [ ] Verify:
+- [x] Verify:
       ```sh
       kubectl get pvc -n nextcloud -o custom-columns=NAME:.metadata.name,SC:.spec.storageClassName,STATUS:.status.phase
       kubectl exec -n nextcloud deploy/nextcloud -c nextcloud -- su -s /bin/sh www-data -c "php /var/www/html/occ files:scan --all"
@@ -999,7 +999,7 @@ Note: the app uses `syncOptions.replace = true`. New PVCs are only created throu
 **Caution:** `rustdesk-server-pvc` holds the server key pair (`id_ed25519*`). Recreating it generates a new key
 and every client needs the new public key. To keep the key, run the optional copy step below.
 
-- [ ] Pause ArgoCD and stop rustdesk:
+- [x] Pause ArgoCD and stop rustdesk:
       ```sh
       argocd app set apps --sync-policy none
       argocd app set rustdesk --sync-policy none

@@ -3,8 +3,8 @@ let
   application = "rustdesk";
   namespace = application;
 
-  rustdesk-relay-pvc = "rustdesk-relay-pvc";
-  rustdesk-server-pvc = "rustdesk-server-pvc";
+  rustdesk-relay-pvc = "rustdesk-relay-encrypted-pvc";
+  rustdesk-server-pvc = "rustdesk-server-encrypted-pvc";
 in
 {
   applications."${application}" = {
@@ -18,7 +18,8 @@ in
         metadata:
           name: ${rustdesk-server-pvc}
         spec:
-          storageClassName: "longhorn-nobackup"
+        spec:
+          storageClassName: "longhorn-encrypted"
           accessModes:
             - ReadWriteOnce
           resources:
@@ -31,7 +32,7 @@ in
         metadata:
           name: ${rustdesk-relay-pvc}
         spec:
-          storageClassName: "longhorn-nobackup"
+          storageClassName: "longhorn-encrypted-nobackup"
           accessModes:
             - ReadWriteOnce
           resources:
