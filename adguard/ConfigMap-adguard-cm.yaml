@@ -11,11 +11,9 @@ data:
       anonymize_client_ip: false
       ratelimit: 500
       refuse_any: true
-      upstream_dns:
-        - 1.1.1.1
+      upstream_dns: ["1.1.1.1"]
       upstream_mode: parallel
-      local_ptr_upstreams:
-        - 192.168.178.1
+      local_ptr_upstreams: ["192.168.178.1"]
       cache_size: 4194304
       cache_ttl_min: 0
       cache_ttl_max: 0
@@ -31,15 +29,7 @@ data:
     statistics:
       enabled: true
       interval: 24h
-    filters:
-      - enabled: true
-        url: https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt
-        name: AdGuard DNS filter
-        id: 1
-      - enabled: true
-        url: https://adguardteam.github.io/HostlistsRegistry/assets/filter_48.txt
-        name: HaGeZi's Pro Blocklist
-        id: 2
+    filters: [{"enabled":true,"id":1,"name":"AdGuard DNS filter","url":"https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt"},{"enabled":true,"id":2,"name":"HaGeZi's Pro Blocklist","url":"https://adguardteam.github.io/HostlistsRegistry/assets/filter_48.txt"}]
     dhcp:
       enabled: false
     filtering:

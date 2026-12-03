@@ -5,12 +5,22 @@ metadata:
   namespace: adguard
 spec:
   egress:
-    - toEntities:
-        - world
+    - toCIDR:
+        - 1.1.1.1/32
+        - 192.168.178.1/32
       toPorts:
         - ports:
             - port: "53"
               protocol: UDP
+          rules:
+            dns:
+              - matchPattern: '*'
+    - toFQDNs:
+        - matchName: adguardteam.github.io
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
   endpointSelector:
     matchLabels:
       app.kubernetes.io/name: adguard
