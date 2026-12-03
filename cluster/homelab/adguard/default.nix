@@ -1,6 +1,64 @@
-{ ... }:
+{ lib, ... }:
 let
   namespace = "adguard";
+
+  # NOTE: resolvers are pinned in the cilium dns egress rule, thus only plain IPv4 is supported
+  upstreamDns = [ "1.1.1.1" ];
+  localPtrUpstreams = [ "192.168.178.1" ];
+
+  # NOTE: egress to all filter list hosts is allowed via toFQDNs
+  filters = [
+    {
+      name = "AdGuard DNS filter";
+      url = "https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt";
+    }
+    {
+      name = "HaGeZi's Pro Blocklist";
+      url = "https://adguardteam.github.io/HostlistsRegistry/assets/filter_48.txt";
+    }
+  ];
+
+  config =
+    builtins.replaceStrings
+      [ "@UPSTREAM_DNS@" "@LOCAL_PTR_UPSTREAMS@" "@FILTERS@" ]
+      [
+        (builtins.toJSON upstreamDns)
+        (builtins.toJSON localPtrUpstreams)
+        (builtins.toJSON (
+          lib.imap1 (
+            id: filter:
+            filter
+            // {
+              inherit id;
+              enabled = true;
+            }
+          ) filters
+        ))
+      ]
+      (builtins.readFile ./adguard-config.yaml);
+
+  filterHosts = lib.unique (
+    map (
+      filter:
+      let
+        match = builtins.match "https://([^/:]+)(/.*)?" filter.url;
+      in
+      if match != null then
+        builtins.head match
+      else
+        throw "adguard: filter url '${filter.url}' must be https to derive cilium egress rules"
+    ) filters
+  );
+
+  upstreamCidrs = lib.unique (
+    map (
+      ip:
+      if builtins.match "[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+" ip != null then
+        "${ip}/32"
+      else
+        throw "adguard: upstream '${ip}' must be a plain IPv4 address to derive cilium egress rules"
+    ) (upstreamDns ++ localPtrUpstreams)
+  );
 in
 {
   applications.adguard = {
@@ -157,7 +215,7 @@ in
           inherit namespace;
           name = "adguard-cm";
         };
-        data."adguardhome.yaml" = (builtins.readFile ./adguard-config.yaml);
+        data."adguardhome.yaml" = config;
       };
 
       services = {
@@ -297,13 +355,30 @@ in
           ];
           egress = [
             {
-              toEntities = [ "world" ];
+              # NOTE: pin dns egress to configured upstreams, to not let the pod choose the
+              # resolvers trusted by the cilium dns proxy for toFQDNs
+              toCIDR = upstreamCidrs;
               toPorts = [
                 {
                   ports = [
                     {
                       port = "53";
                       protocol = "UDP";
+                    }
+                  ];
+                  # NOTE: route upstream lookups through cilium dns proxy to enable toFQDNs
+                  rules.dns = [ { matchPattern = "*"; } ];
+                }
+              ];
+            }
+            {
+              toFQDNs = map (host: { matchName = host; }) filterHosts;
+              toPorts = [
+                {
+                  ports = [
+                    {
+                      port = "443";
+                      protocol = "TCP";
                     }
                   ];
                 }
