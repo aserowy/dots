@@ -54,7 +54,7 @@ in
             type = "persistentVolumeClaim";
             size = "1Gi";
             accessMode = "ReadWriteOnce";
-            storageClass = "longhorn-nobackup";
+            storageClass = "longhorn-encrypted-nobackup";
           };
         };
 
@@ -64,7 +64,7 @@ in
             type = "persistentVolumeClaim";
             size = "10Gi";
             accessMode = "ReadWriteMany";
-            storageClass = "longhorn-nobackup";
+            storageClass = "longhorn-encrypted-nobackup";
           };
         };
       };
