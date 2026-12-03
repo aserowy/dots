@@ -2,6 +2,8 @@ allowVolumeExpansion: true
 apiVersion: storage.k8s.io/v1
 kind: StorageClass
 metadata:
+  annotations:
+    storageclass.kubernetes.io/is-default-class: "true"
   name: longhorn-encrypted
 parameters:
   csi.storage.k8s.io/node-expand-secret-name: longhorn-encryption-secret
