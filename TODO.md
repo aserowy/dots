@@ -32,13 +32,13 @@ don't upload documents while you do this.
          };
 ```
 
-- [ ] 💻 Commit, push, wait for the build:
+- [x] 💻 Commit, push, wait for the build:
 
 ```bash
 git commit -am "cluster: shrink paperless valkey pvc to 512Mi" && git push && sleep 15 && gh run watch "$(gh run list -w build_homelab_yaml -L1 --json databaseId -q '.[0].databaseId')" --exit-status
 ```
 
-- [ ] 🖥 Let argo pick up the commit. The sync is expected to **fail** for `PersistentVolumeClaim/valkey`
+- [x] 🖥 Let argo pick up the commit. The sync is expected to **fail** for `PersistentVolumeClaim/valkey`
   with `field can not be less than previous value`:
 
 ```bash
@@ -47,7 +47,7 @@ sleep 30
 kubectl -n argocd get application paperless -o jsonpath='{.status.sync.status} {.status.health.status} {.status.operationState.phase}{"\n"}{.status.operationState.message}{"\n"}'
 ```
 
-- [ ] 🖥 Delete the PVC and pod, then trigger a sync so argo recreates the PVC at the new size:
+- [x] 🖥 Delete the PVC and pod, then trigger a sync so argo recreates the PVC at the new size:
 
 ```bash
 kubectl -n paperless delete pvc valkey --wait=false
@@ -60,13 +60,13 @@ kubectl -n paperless rollout status deploy/valkey --timeout=5m
 kubectl -n paperless get pvc valkey
 ```
 
-- [ ] 🖥 Verify: PVC shows `512Mi`, argo shows `Synced Healthy`. Paperless logs have no redis errors:
+- [x] 🖥 Verify: PVC shows `512Mi`, argo shows `Synced Healthy`. Paperless logs have no redis errors:
 
 ```bash
 kubectl -n paperless logs statefulset/paperless --since=5m | grep -iE 'redis|celery' | tail
 ```
 
-- [ ] 🖥 Cleanup old volume (check that the first line shows `Released paperless/valkey`):
+- [x] 🖥 Cleanup old volume (check that the first line shows `Released paperless/valkey`):
 
 ```bash
 kubectl get pv pvc-fa89ae93-7aa5-4a15-b1ac-53bdfb5db060 -o jsonpath='{.status.phase} {.spec.claimRef.namespace}/{.spec.claimRef.name}{"\n"}'
@@ -91,13 +91,13 @@ This is only a model cache. Models are downloaded again on the next ML job.
 +            size = "2Gi";
 ```
 
-- [ ] 💻 Commit, push, wait for the build:
+- [x] 💻 Commit, push, wait for the build:
 
 ```bash
 git commit -am "cluster: shrink immich machine learning cache pvc to 2Gi" && git push && sleep 15 && gh run watch "$(gh run list -w build_homelab_yaml -L1 --json databaseId -q '.[0].databaseId')" --exit-status
 ```
 
-- [ ] 🖥 Let argo pick up the commit (expected: sync fails for `PersistentVolumeClaim/immich-machine-learning`):
+- [x] 🖥 Let argo pick up the commit (expected: sync fails for `PersistentVolumeClaim/immich-machine-learning`):
 
 ```bash
 kubectl -n argocd annotate application immich argocd.argoproj.io/refresh=hard --overwrite
@@ -105,7 +105,7 @@ sleep 30
 kubectl -n argocd get application immich -o jsonpath='{.status.sync.status} {.status.health.status} {.status.operationState.phase}{"\n"}{.status.operationState.message}{"\n"}'
 ```
 
-- [ ] 🖥 Delete the PVC and pod, then trigger a sync so argo recreates the PVC:
+- [x] 🖥 Delete the PVC and pod, then trigger a sync so argo recreates the PVC:
 
 ```bash
 kubectl -n immich delete pvc immich-machine-learning --wait=false
@@ -118,14 +118,14 @@ kubectl -n immich rollout status deploy/immich-machine-learning --timeout=5m
 kubectl -n immich get pvc immich-machine-learning
 ```
 
-- [ ] Verify: PVC shows `2Gi`, argo shows `Synced Healthy`. In immich, run *Administration → Jobs →
+- [x] Verify: PVC shows `2Gi`, argo shows `Synced Healthy`. In immich, run *Administration → Jobs →
   Smart Search → Missing* and check that the models download (Ctrl-C to stop):
 
 ```bash
 kubectl -n immich logs deploy/immich-machine-learning -f
 ```
 
-- [ ] 🖥 Cleanup old volume (check that the first line shows `Released immich/immich-machine-learning`):
+- [x] 🖥 Cleanup old volume (check that the first line shows `Released immich/immich-machine-learning`):
 
 ```bash
 kubectl get pv pvc-6ec6a50b-8ba2-42b6-9ae8-3c78f414a3b8 -o jsonpath='{.status.phase} {.spec.claimRef.namespace}/{.spec.claimRef.name}{"\n"}'
@@ -150,13 +150,13 @@ keeps them.
              };
 ```
 
-- [ ] 💻 Commit, push, wait for the build:
+- [x] 💻 Commit, push, wait for the build:
 
 ```bash
 git commit -am "cluster: shrink alertmanager pvcs to 256Mi" && git push && sleep 15 && gh run watch "$(gh run list -w build_homelab_yaml -L1 --json databaseId -q '.[0].databaseId')" --exit-status
 ```
 
-- [ ] 🖥 Let argo sync. This one should succeed, because only the Alertmanager CR changes:
+- [x] 🖥 Let argo sync. This one should succeed, because only the Alertmanager CR changes:
 
 ```bash
 kubectl -n argocd annotate application monitoring argocd.argoproj.io/refresh=hard --overwrite
@@ -164,20 +164,20 @@ sleep 30
 kubectl -n argocd get application monitoring -o jsonpath='{.status.sync.status} {.status.health.status} {.status.operationState.phase}{"\n"}{.status.operationState.message}{"\n"}'
 ```
 
-- [ ] 🖥 Check that the operator recreated the StatefulSet with the new template (expected `256Mi`):
+- [x] 🖥 Check that the operator recreated the StatefulSet with the new template (expected `256Mi`):
 
 ```bash
 kubectl -n monitoring get sts alertmanager-kube-prometheus-alertmanager -o jsonpath='{.spec.volumeClaimTemplates[0].spec.resources.requests.storage}{"\n"}'
 ```
 
-- [ ] 🖥 **Only if the previous step still shows `2Gi`:** delete the StatefulSet with orphaned pods
+- [x] 🖥 **Only if the previous step still shows `2Gi`:** delete the StatefulSet with orphaned pods
   (the operator recreates it), then re-run the previous step:
 
 ```bash
 kubectl -n monitoring delete sts alertmanager-kube-prometheus-alertmanager --cascade=orphan
 ```
 
-- [ ] 🖥 Recreate replica 0. If the pod hangs in `Pending` because the PVC is missing, the snippet
+- [x] 🖥 Recreate replica 0. If the pod hangs in `Pending` because the PVC is missing, the snippet
   deletes the pod again, so the StatefulSet creates the new PVC:
 
 ```bash
@@ -188,7 +188,7 @@ kubectl -n monitoring wait --for=condition=Ready pod/alertmanager-kube-prometheu
 kubectl -n monitoring get pvc alertmanager-kube-prometheus-alertmanager-db-alertmanager-kube-prometheus-alertmanager-0
 ```
 
-- [ ] 🖥 Recreate replica 1 (only after replica 0 is `Ready`):
+- [x] 🖥 Recreate replica 1 (only after replica 0 is `Ready`):
 
 ```bash
 kubectl -n monitoring delete pvc alertmanager-kube-prometheus-alertmanager-db-alertmanager-kube-prometheus-alertmanager-1 --wait=false
@@ -198,14 +198,14 @@ kubectl -n monitoring wait --for=condition=Ready pod/alertmanager-kube-prometheu
 kubectl -n monitoring get pvc alertmanager-kube-prometheus-alertmanager-db-alertmanager-kube-prometheus-alertmanager-1
 ```
 
-- [ ] 🖥 Verify both PVCs show `256Mi` and argo is `Synced Healthy`:
+- [x] 🖥 Verify both PVCs show `256Mi` and argo is `Synced Healthy`:
 
 ```bash
 kubectl -n monitoring get pvc | grep alertmanager
 kubectl -n argocd get application monitoring -o jsonpath='{.status.sync.status} {.status.health.status}{"\n"}'
 ```
 
-- [ ] 🖥 Cleanup old volumes (check that both first lines show `Released monitoring/alertmanager-...`):
+- [x] 🖥 Cleanup old volumes (check that both first lines show `Released monitoring/alertmanager-...`):
 
 ```bash
 kubectl get pv pvc-449e6ffa-b643-481a-8608-73b56fd46a21 -o jsonpath='{.status.phase} {.spec.claimRef.namespace}/{.spec.claimRef.name}{"\n"}'
@@ -252,13 +252,13 @@ Mealie is down between "commit 1" and "commit 2".
      ];
 ```
 
-- [ ] 💻 Commit, push, wait for the build:
+- [x] 💻 Commit, push, wait for the build:
 
 ```bash
 git commit -am "cluster: stop mealie and add smaller data pvc" && git push && sleep 15 && gh run watch "$(gh run list -w build_homelab_yaml -L1 --json databaseId -q '.[0].databaseId')" --exit-status
 ```
 
-- [ ] 🖥 Sync and check that mealie is stopped (no `mealie-0` pod) and the new PVC is `Bound`:
+- [x] 🖥 Sync and check that mealie is stopped (no `mealie-0` pod) and the new PVC is `Bound`:
 
 ```bash
 kubectl -n argocd annotate application mealie argocd.argoproj.io/refresh=hard --overwrite
@@ -267,7 +267,7 @@ kubectl -n argocd get application mealie -o jsonpath='{.status.sync.status} {.st
 kubectl -n mealie get pods,pvc
 ```
 
-- [ ] 🖥 Copy the data (sizes and file counts in the log should match):
+- [x] 🖥 Copy the data (sizes and file counts in the log should match):
 
 ```bash
 kubectl -n mealie apply -f - <<'EOF'
@@ -296,7 +296,7 @@ kubectl -n mealie logs job/pvc-copy
 kubectl -n mealie delete job pvc-copy
 ```
 
-- [ ] 💻 Commit 2: switch to the new PVC and start mealie. Edit `cluster/homelab/mealie/mealie.nix`:
+- [x] 💻 Commit 2: switch to the new PVC and start mealie. Edit `cluster/homelab/mealie/mealie.nix`:
 
 ```diff
  let

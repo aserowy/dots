@@ -4,7 +4,7 @@
   ...
 }:
 let
-  dataPvc = "mealie-data-encrypted-pvc";
+  dataPvc = "mealie-data-v2-encrypted-pvc";
 in
 {
   applications."${application}" = {
@@ -509,19 +509,6 @@ in
         kind: PersistentVolumeClaim
         metadata:
           name: ${dataPvc}
-        spec:
-          storageClassName: "longhorn-encrypted"
-          accessModes:
-            - ReadWriteOnce
-          resources:
-            requests:
-              storage: 5Gi
-      ''
-      ''
-        apiVersion: v1
-        kind: PersistentVolumeClaim
-        metadata:
-          name: mealie-data-v2-encrypted-pvc
         spec:
           storageClassName: "longhorn-encrypted"
           accessModes:
