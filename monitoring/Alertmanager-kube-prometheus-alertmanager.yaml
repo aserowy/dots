@@ -63,6 +63,6 @@ spec:
       spec:
         resources:
           requests:
-            storage: 2Gi
+            storage: 256Mi
         storageClassName: longhorn-encrypted
   version: v0.35.0

@@ -14,6 +14,6 @@ spec:
     - ReadWriteOnce
   resources:
     requests:
-      storage: 2Gi
+      storage: 512Mi
   storageClassName: longhorn-encrypted-nobackup
   volumeMode: Filesystem
