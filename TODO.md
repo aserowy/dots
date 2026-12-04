@@ -400,13 +400,13 @@ Paperless is down between "commit 1" and "commit 2".
 +      ''
 ```
 
-- [ ] 💻 Commit, push, wait for the build:
+- [x] 💻 Commit, push, wait for the build:
 
 ```bash
 git commit -am "cluster: stop paperless and add smaller data pvc" && git push && sleep 15 && gh run watch "$(gh run list -w build_homelab_yaml -L1 --json databaseId -q '.[0].databaseId')" --exit-status
 ```
 
-- [ ] 🖥 Sync and check that paperless is stopped (no `paperless-0` pod) and the new PVC is `Bound`:
+- [x] 🖥 Sync and check that paperless is stopped (no `paperless-0` pod) and the new PVC is `Bound`:
 
 ```bash
 kubectl -n argocd annotate application paperless argocd.argoproj.io/refresh=hard --overwrite
@@ -415,7 +415,7 @@ kubectl -n argocd get application paperless -o jsonpath='{.status.sync.status} {
 kubectl -n paperless get pods,pvc
 ```
 
-- [ ] 🖥 Copy the data (sizes and file counts in the log should match):
+- [x] 🖥 Copy the data (sizes and file counts in the log should match):
 
 ```bash
 kubectl -n paperless apply -f - <<'EOF'
@@ -444,7 +444,7 @@ kubectl -n paperless logs job/pvc-copy
 kubectl -n paperless delete job pvc-copy
 ```
 
-- [ ] 💻 Commit 2: switch to the new PVC and start paperless. Edit `cluster/homelab/paperless/paperless.nix`:
+- [x] 💻 Commit 2: switch to the new PVC and start paperless. Edit `cluster/homelab/paperless/paperless.nix`:
 
 ```diff
 -  paperless-data-pvc = "paperless-data-encrypted-pvc";
@@ -477,13 +477,13 @@ kubectl -n paperless delete job pvc-copy
 -      ''
 ```
 
-- [ ] 💻 Commit, push, wait for the build:
+- [x] 💻 Commit, push, wait for the build:
 
 ```bash
 git commit -am "cluster: switch paperless to smaller data pvc" && git push && sleep 15 && gh run watch "$(gh run list -w build_homelab_yaml -L1 --json databaseId -q '.[0].databaseId')" --exit-status
 ```
 
-- [ ] 🖥 Sync:
+- [x] 🖥 Sync:
 
 ```bash
 kubectl -n argocd annotate application paperless argocd.argoproj.io/refresh=hard --overwrite
@@ -493,10 +493,10 @@ kubectl -n paperless rollout status statefulset/paperless --timeout=10m
 kubectl -n paperless get pvc
 ```
 
-- [ ] Verify paperless in the browser: full text search works, documents open, and a test
+- [x] Verify paperless in the browser: full text search works, documents open, and a test
   upload gets classified.
 
-- [ ] 🖥 Cleanup old volume (check that the first line shows `Released paperless/paperless-data-encrypted-pvc`):
+- [x] 🖥 Cleanup old volume (check that the first line shows `Released paperless/paperless-data-encrypted-pvc`):
 
 ```bash
 kubectl get pv pvc-006c6382-55e7-4951-899e-248be41e2aa5 -o jsonpath='{.status.phase} {.spec.claimRef.namespace}/{.spec.claimRef.name}{"\n"}'
@@ -553,13 +553,13 @@ because its pods need the app pod (pod affinity) and mount the same volume.
            type = "cronjob";
 ```
 
-- [ ] 💻 Commit, push, wait for the build:
+- [x] 💻 Commit, push, wait for the build:
 
 ```bash
 git commit -am "cluster: stop nextcloud and add smaller app pvc" && git push && sleep 15 && gh run watch "$(gh run list -w build_homelab_yaml -L1 --json databaseId -q '.[0].databaseId')" --exit-status
 ```
 
-- [ ] 🖥 Sync and check that no nextcloud app or cron pod is running and the new PVC is `Bound`:
+- [x] 🖥 Sync and check that no nextcloud app or cron pod is running and the new PVC is `Bound`:
 
 ```bash
 kubectl -n argocd annotate application nextcloud argocd.argoproj.io/refresh=hard --overwrite
@@ -568,7 +568,7 @@ kubectl -n argocd get application nextcloud -o jsonpath='{.status.sync.status} {
 kubectl -n nextcloud get pods,pvc,cronjob
 ```
 
-- [ ] 🖥 Copy the data (sizes and file counts in the log should match):
+- [x] 🖥 Copy the data (sizes and file counts in the log should match):
 
 ```bash
 kubectl -n nextcloud apply -f - <<'EOF'
@@ -597,7 +597,7 @@ kubectl -n nextcloud logs job/pvc-copy
 kubectl -n nextcloud delete job pvc-copy
 ```
 
-- [ ] 💻 Commit 2: switch to the new PVC and start nextcloud and cron. Edit `cluster/homelab/nextcloud/nextcloud.nix`:
+- [x] 💻 Commit 2: switch to the new PVC and start nextcloud and cron. Edit `cluster/homelab/nextcloud/nextcloud.nix`:
 
   Delete the **old** `nextcloud-encrypted-pvc` block and keep the new one from commit 1:
 
@@ -640,7 +640,7 @@ kubectl -n nextcloud delete job pvc-copy
            nextcloudData = {
 ```
 
-- [ ] 💻 Commit, push, wait for the build:
+- [x] 💻 Commit, push, wait for the build:
 
 ```bash
 git commit -am "cluster: switch nextcloud to smaller app pvc" && git push && sleep 15 && gh run watch "$(gh run list -w build_homelab_yaml -L1 --json databaseId -q '.[0].databaseId')" --exit-status

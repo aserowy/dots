@@ -11,19 +11,6 @@
         apiVersion: v1
         kind: PersistentVolumeClaim
         metadata:
-          name: nextcloud-encrypted-pvc
-        spec:
-          storageClassName: "longhorn-encrypted"
-          accessModes:
-            - ReadWriteOnce
-          resources:
-            requests:
-              storage: 8Gi
-      ''
-      ''
-        apiVersion: v1
-        kind: PersistentVolumeClaim
-        metadata:
           name: nextcloud-v2-encrypted-pvc
         spec:
           storageClassName: "longhorn-encrypted"
@@ -133,7 +120,7 @@
 
         persistence = {
           enabled = true;
-          existingClaim = "nextcloud-encrypted-pvc";
+          existingClaim = "nextcloud-v2-encrypted-pvc";
           nextcloudData = {
             enabled = true;
             existingClaim = "nextcloud-data-encrypted-pvc";
