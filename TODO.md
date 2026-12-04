@@ -332,13 +332,13 @@ kubectl -n mealie delete job pvc-copy
      ];
 ```
 
-- [ ] 💻 Commit, push, wait for the build:
+- [x] 💻 Commit, push, wait for the build:
 
 ```bash
 git commit -am "cluster: switch mealie to smaller data pvc" && git push && sleep 15 && gh run watch "$(gh run list -w build_homelab_yaml -L1 --json databaseId -q '.[0].databaseId')" --exit-status
 ```
 
-- [ ] 🖥 Sync. Argo prunes the old PVC (its PV is retained):
+- [x] 🖥 Sync. Argo prunes the old PVC (its PV is retained):
 
 ```bash
 kubectl -n argocd annotate application mealie argocd.argoproj.io/refresh=hard --overwrite
@@ -348,9 +348,9 @@ kubectl -n mealie rollout status statefulset/mealie --timeout=5m
 kubectl -n mealie get pvc
 ```
 
-- [ ] Verify mealie in the browser: recipes, images, and login work.
+- [x] Verify mealie in the browser: recipes, images, and login work.
 
-- [ ] 🖥 Cleanup old volume (check that the first line shows `Released mealie/mealie-data-encrypted-pvc`):
+- [x] 🖥 Cleanup old volume (check that the first line shows `Released mealie/mealie-data-encrypted-pvc`):
 
 ```bash
 kubectl get pv pvc-e7b12658-0b11-46dc-a8be-a71a07f6878f -o jsonpath='{.status.phase} {.spec.claimRef.namespace}/{.spec.claimRef.name}{"\n"}'

@@ -5,7 +5,7 @@
 }:
 let
   paperless-consume-pvc = "paperless-consume-encrypted-pvc";
-  paperless-data-pvc = "paperless-data-encrypted-pvc";
+  paperless-data-pvc = "paperless-data-v2-encrypted-pvc";
   paperless-media-pvc = "paperless-media-encrypted-pvc";
 in
 {
@@ -781,19 +781,6 @@ in
         kind: PersistentVolumeClaim
         metadata:
           name: ${paperless-data-pvc}
-        spec:
-          storageClassName: "longhorn-encrypted"
-          accessModes:
-            - ReadWriteOnce
-          resources:
-            requests:
-              storage: 8Gi
-      ''
-      ''
-        apiVersion: v1
-        kind: PersistentVolumeClaim
-        metadata:
-          name: paperless-data-v2-encrypted-pvc
         spec:
           storageClassName: "longhorn-encrypted"
           accessModes:
