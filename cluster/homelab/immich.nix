@@ -86,7 +86,7 @@ in
           };
 
           storage = {
-            size = "1Gi";
+            size = "2Gi";
             storageClass = "longhorn-encrypted";
           };
 
