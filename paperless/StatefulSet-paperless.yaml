@@ -127,7 +127,7 @@ spec:
             claimName: paperless-consume-encrypted-pvc
         - name: data
           persistentVolumeClaim:
-            claimName: paperless-data-encrypted-pvc
+            claimName: paperless-data-v2-encrypted-pvc
         - name: media
           persistentVolumeClaim:
             claimName: paperless-media-encrypted-pvc
