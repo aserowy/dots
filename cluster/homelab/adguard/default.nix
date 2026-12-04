@@ -87,6 +87,19 @@ in
             requests:
               storage: 5Gi
       ''
+      ''
+        apiVersion: v1
+        kind: PersistentVolumeClaim
+        metadata:
+          name: adguard-work-v2-encrypted-pvc
+        spec:
+          storageClassName: "longhorn-encrypted"
+          accessModes:
+            - ReadWriteOnce
+          resources:
+            requests:
+              storage: 1Gi
+      ''
     ];
 
     resources = {

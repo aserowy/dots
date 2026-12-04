@@ -61,7 +61,7 @@ in
             secrets = [ "alertmanager-acs-secret" ];
             storage.volumeClaimTemplate.spec = {
               storageClassName = "longhorn-encrypted";
-              resources.requests.storage = "2Gi";
+              resources.requests.storage = "256Mi";
             };
           };
         };

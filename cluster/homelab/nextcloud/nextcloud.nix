@@ -24,6 +24,19 @@
         apiVersion: v1
         kind: PersistentVolumeClaim
         metadata:
+          name: nextcloud-v2-encrypted-pvc
+        spec:
+          storageClassName: "longhorn-encrypted"
+          accessModes:
+            - ReadWriteOnce
+          resources:
+            requests:
+              storage: 3Gi
+      ''
+      ''
+        apiVersion: v1
+        kind: PersistentVolumeClaim
+        metadata:
           name: nextcloud-data-encrypted-pvc
         spec:
           storageClassName: "longhorn-encrypted"

@@ -793,6 +793,19 @@ in
         apiVersion: v1
         kind: PersistentVolumeClaim
         metadata:
+          name: paperless-data-v2-encrypted-pvc
+        spec:
+          storageClassName: "longhorn-encrypted"
+          accessModes:
+            - ReadWriteOnce
+          resources:
+            requests:
+              storage: 1Gi
+      ''
+      ''
+        apiVersion: v1
+        kind: PersistentVolumeClaim
+        metadata:
           name: ${paperless-media-pvc}
         spec:
           storageClassName: "longhorn-encrypted"
