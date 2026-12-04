@@ -176,7 +176,7 @@ spec:
           volumes:
             - name: nextcloud-main
               persistentVolumeClaim:
-                claimName: nextcloud-encrypted-pvc
+                claimName: nextcloud-v2-encrypted-pvc
             - name: nextcloud-data
               persistentVolumeClaim:
                 claimName: nextcloud-data-encrypted-pvc
