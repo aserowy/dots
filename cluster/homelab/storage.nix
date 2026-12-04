@@ -267,21 +267,6 @@ in
         apiVersion: longhorn.io/v1beta2
         kind: RecurringJob
         metadata:
-          name: longhorn-filesystem-trim
-          namespace: longhorn-system
-        spec:
-          name: longhorn-filesystem-trim
-          task: filesystem-trim
-          concurrency: 1
-          cron: 0 0 * * *
-          groups:
-            - default
-            - backup
-      ''
-      ''
-        apiVersion: longhorn.io/v1beta2
-        kind: RecurringJob
-        metadata:
           name: longhorn-snapshot-cleanup
           namespace: longhorn-system
         spec:
