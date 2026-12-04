@@ -37,5 +37,5 @@ spec:
       cpu: 150m
       memory: 400Mi
   storage:
-    size: 1Gi
+    size: 2Gi
     storageClass: longhorn-encrypted
