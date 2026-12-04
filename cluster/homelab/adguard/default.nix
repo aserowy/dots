@@ -78,19 +78,6 @@ in
         apiVersion: v1
         kind: PersistentVolumeClaim
         metadata:
-          name: adguard-work-encrypted-pvc
-        spec:
-          storageClassName: "longhorn-encrypted"
-          accessModes:
-            - ReadWriteOnce
-          resources:
-            requests:
-              storage: 5Gi
-      ''
-      ''
-        apiVersion: v1
-        kind: PersistentVolumeClaim
-        metadata:
           name: adguard-work-v2-encrypted-pvc
         spec:
           storageClassName: "longhorn-encrypted"
@@ -220,7 +207,7 @@ in
                 {
                   name = "work-folder";
                   persistentVolumeClaim = {
-                    claimName = "adguard-work-encrypted-pvc";
+                    claimName = "adguard-work-v2-encrypted-pvc";
                   };
                 }
               ];

@@ -646,7 +646,7 @@ kubectl -n nextcloud delete job pvc-copy
 git commit -am "cluster: switch nextcloud to smaller app pvc" && git push && sleep 15 && gh run watch "$(gh run list -w build_homelab_yaml -L1 --json databaseId -q '.[0].databaseId')" --exit-status
 ```
 
-- [ ] 🖥 Sync:
+- [x] 🖥 Sync:
 
 ```bash
 kubectl -n argocd annotate application nextcloud argocd.argoproj.io/refresh=hard --overwrite
@@ -656,13 +656,13 @@ kubectl -n nextcloud rollout status deploy/nextcloud --timeout=10m
 kubectl -n nextcloud get pvc,cronjob
 ```
 
-- [ ] 🖥 Verify nextcloud: status is OK, no maintenance mode, login and files work in the browser:
+- [x] 🖥 Verify nextcloud: status is OK, no maintenance mode, login and files work in the browser:
 
 ```bash
 kubectl -n nextcloud exec deploy/nextcloud -c nextcloud -- su -s /bin/sh www-data -c 'php occ status'
 ```
 
-- [ ] 🖥 Cleanup old volume (check that the first line shows `Released nextcloud/nextcloud-encrypted-pvc`):
+- [x] 🖥 Cleanup old volume (check that the first line shows `Released nextcloud/nextcloud-encrypted-pvc`):
 
 ```bash
 kubectl get pv pvc-64a40db1-ba1b-45c0-ab9a-afda9aeb51d2 -o jsonpath='{.status.phase} {.spec.claimRef.namespace}/{.spec.claimRef.name}{"\n"}'
@@ -702,13 +702,13 @@ written between the copy and the switch are lost, which doesn't matter.
      ];
 ```
 
-- [ ] 💻 Commit, push, wait for the build:
+- [x] 💻 Commit, push, wait for the build:
 
 ```bash
 git commit -am "cluster: add smaller adguard work pvc" && git push && sleep 15 && gh run watch "$(gh run list -w build_homelab_yaml -L1 --json databaseId -q '.[0].databaseId')" --exit-status
 ```
 
-- [ ] 🖥 Sync and check that the new PVC is `Bound`:
+- [x] 🖥 Sync and check that the new PVC is `Bound`:
 
 ```bash
 kubectl -n argocd annotate application adguard argocd.argoproj.io/refresh=hard --overwrite
@@ -717,7 +717,7 @@ kubectl -n argocd get application adguard -o jsonpath='{.status.sync.status} {.s
 kubectl -n adguard get pvc
 ```
 
-- [ ] 🖥 Copy the data on the node where adguard runs, because the old RWO volume is attached there
+- [x] 🖥 Copy the data on the node where adguard runs, because the old RWO volume is attached there
   (sizes and file counts in the log should roughly match):
 
 ```bash
