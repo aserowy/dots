@@ -144,7 +144,7 @@ in
               containers = [
                 {
                   name = "adguard";
-                  image = "docker.io/adguard/adguardhome:v0.107.80"; # docker/adguard/adguardhome@semver
+                  image = "docker.io/adguard/adguardhome:v1.0.0"; # docker/adguard/adguardhome@semver
                   securityContext = {
                     allowPrivilegeEscalation = false;
                     readOnlyRootFilesystem = true;
