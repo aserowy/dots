@@ -9,4 +9,4 @@ spec:
       port: 3000
       protocol: TCP
   selector:
-    statefulset.kubernetes.io/pod-name: adguard-0
+    app.kubernetes.io/instance: adguard-primary
