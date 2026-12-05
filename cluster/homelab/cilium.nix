@@ -39,6 +39,11 @@ in
       };
     };
 
+    # NOTE: provides cilium-ztunnel-secrets (bootstrap and ca keys) for ztunnel encryption
+    yamls = [
+      (builtins.readFile ./cilium-secrets.sops.yaml)
+    ];
+
     resources = {
       # NOTE: patch hubble ui deployment to enable labeled ingress in HAProxy
       deployments.hubble-ui.spec.template.metadata.labels."haproxy/egress" = "allow";

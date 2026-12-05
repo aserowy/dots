@@ -23,6 +23,8 @@ Properties to keep in mind:
 
 Tasks:
 - [x] Enable ztunnel in `cluster/homelab/cilium.nix`: `encryption = { enabled = true; type = "ztunnel"; ztunnel.ca.type = "internal"; };` (Cilium's built-in CA; no SPIRE server needed)
+- [ ] Create `cilium-ztunnel-secrets` (keys `bootstrap-private.key`, `bootstrap-root.crt`, `ca-private.key`, `ca-root.crt`, generated with the script from the Cilium ztunnel docs) as SopsSecret `cluster/homelab/cilium-secrets.sops.yaml`; already referenced in `cluster/homelab/cilium.nix`. Without it the cilium agent and ztunnel pods fail to mount the secret
+- [ ] After the SopsSecret is synced, delete the manually created `cilium-ztunnel-secrets` so the sops operator recreates and owns it
 - [ ] Deploy: ArgoCD syncs ztunnel and the namespace labels together. Afterwards check `kubectl -n kube-system get ds ztunnel-cilium` is ready on all nodes and `cilium-dbg status` is healthy; restart pods in enrolled namespaces so they get enrolled
 - [ ] Smoke test each enrolled app: reachable through HAProxy, CNPG database connections work, Prometheus scraping works, kubelet probes pass, adguard DNS (TCP+UDP) answers
 - [ ] Verify mTLS: ztunnel logs/admin config dump show SPIFFE identities for enrolled pods (`kubectl -n kube-system port-forward <ztunnel-pod> 15000` then `curl localhost:15000/config_dump`; the image is distroless), and Hubble shows the flows going via ztunnel (port 15008, HBONE)
