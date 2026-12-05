@@ -11,8 +11,8 @@ metadata:
     app.kubernetes.io/instance: kubernetes-ingress
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: kubernetes-ingress-proxy
-    app.kubernetes.io/version: 3.4.0
-    helm.sh/chart: kubernetes-ingress-1.57.0
+    app.kubernetes.io/version: 3.4.1
+    helm.sh/chart: kubernetes-ingress-1.57.1
   name: kubernetes-ingress-crdjob
 rules:
   - apiGroups:
