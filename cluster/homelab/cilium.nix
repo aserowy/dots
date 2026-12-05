@@ -21,6 +21,9 @@ in
         k8sServicePort = 6443;
 
         # NOTE: mtls between workloads via ztunnel, namespaces are enrolled with label io.cilium/mtls-enabled
+        # Do not enroll namespaces by now: ztunnel encrypts traffic before it leaves the pod, so L4
+        # CiliumNetworkPolicies only see the HBONE port 15008 and drop traffic to application ports.
+        # All namespace labels are commented out until policies and ztunnel play together.
         encryption = {
           enabled = true;
           type = "ztunnel";

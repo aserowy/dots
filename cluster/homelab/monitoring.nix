@@ -167,7 +167,7 @@ in
 
     resources = {
       # NOTE: enroll namespace into cilium ztunnel mtls
-      namespaces.${namespace}.metadata.labels."io.cilium/mtls-enabled" = "true";
+      # namespaces.${namespace}.metadata.labels."io.cilium/mtls-enabled" = "true";
 
       ingresses = {
         alertmanager = {

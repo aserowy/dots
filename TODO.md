@@ -29,7 +29,7 @@ Tasks:
 - [ ] Smoke test each enrolled app: reachable through HAProxy, CNPG database connections work, Prometheus scraping works, kubelet probes pass, adguard DNS (TCP+UDP) answers
 - [ ] Verify mTLS: ztunnel logs/admin config dump show SPIFFE identities for enrolled pods (`kubectl -n kube-system port-forward <ztunnel-pod> 15000` then `curl localhost:15000/config_dump`; the image is distroless), and Hubble shows the flows going via ztunnel (port 15008, HBONE)
 - [ ] If something breaks due to enrolled <-> non-enrolled traffic, remove the label from that namespace (or enroll its peer) and redeploy
-- [x] Enrollment label `io.cilium/mtls-enabled` set per application on its namespace: `adguard`, `cnpg-system`, `haproxy`, `homeassistant`, `immich`, `mealie`, `monitoring`, `nextcloud`, `paperless`, `rustdesk`
+- [ ] Enrollment label `io.cilium/mtls-enabled` prepared but commented out per application on its namespace (L4 CiliumNetworkPolicies only see HBONE port 15008 and drop application traffic): `adguard`, `cnpg-system`, `haproxy`, `homeassistant`, `immich`, `mealie`, `monitoring`, `nextcloud`, `paperless`, `rustdesk`
 - [x] Not enrolled: `kube-system`, `longhorn-system` (CNI/host network/iSCSI), `argocd` (keep GitOps recovery independent of ztunnel), `certificates`, `devices`, `kyverno`, `secrets` (talk almost only to the kube API server and serve admission webhooks; risk without mTLS gain)
 - [x] Removed legacy TCP `4250`/`4251` from `systems/shared/homelab.nix`; rebuild homelab nodes whenever convenient (not required for mTLS)
 - [ ] Once everything is enrolled and stable, enforce it: add Cilium network policies that only allow traffic between enrolled namespaces (ties into the brainpool item "netpol (flavor cilium)")

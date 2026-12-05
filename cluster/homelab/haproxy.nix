@@ -9,7 +9,7 @@ in
     createNamespace = true;
 
     # NOTE: enroll namespace into cilium ztunnel mtls
-    resources.namespaces.${namespace}.metadata.labels."io.cilium/mtls-enabled" = "true";
+    # resources.namespaces.${namespace}.metadata.labels."io.cilium/mtls-enabled" = "true";
 
     helm.releases.kubernetes-ingress = {
       chart = charts.haproxytech.kubernetes-ingress;
