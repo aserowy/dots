@@ -65,6 +65,117 @@ let
         throw "adguard: upstream '${ip}' must be a plain IPv4 address to derive cilium egress rules"
     ) (upstreamDns ++ localPtrUpstreams)
   );
+
+  copyConfigContainer = {
+    name = "copy-base-config";
+    image = "busybox:1.38.0"; # docker/busybox@semver-coerced
+    command = [
+      "/bin/sh"
+      "-c"
+      ''
+        cp -v /tmp/adguardhome.yaml /opt/adguardhome/conf/AdGuardHome.yaml
+        cat /tmp/users.yaml >> /opt/adguardhome/conf/AdGuardHome.yaml
+      ''
+    ];
+    securityContext = {
+      allowPrivilegeEscalation = false;
+      readOnlyRootFilesystem = true;
+      capabilities.drop = [ "ALL" ];
+    };
+    volumeMounts = [
+      {
+        name = "config";
+        mountPath = "/tmp/adguardhome.yaml";
+        subPath = "adguardhome.yaml";
+      }
+      {
+        name = "users";
+        mountPath = "/tmp/users.yaml";
+        subPath = "users.yaml";
+      }
+      {
+        name = "config-folder";
+        mountPath = "/opt/adguardhome/conf";
+      }
+    ];
+  };
+
+  adguardContainer = {
+    name = "adguard";
+    image = "docker.io/adguard/adguardhome:v0.107.80"; # docker/adguard/adguardhome@semver
+    securityContext = {
+      allowPrivilegeEscalation = false;
+      readOnlyRootFilesystem = true;
+    };
+    ports = [
+      {
+        name = "dns-tcp";
+        containerPort = 53;
+        protocol = "TCP";
+      }
+      {
+        name = "dns-udp";
+        containerPort = 53;
+        protocol = "UDP";
+      }
+      {
+        name = "dhcp";
+        containerPort = 67;
+        protocol = "UDP";
+      }
+      {
+        name = "http";
+        containerPort = 3000;
+        protocol = "TCP";
+      }
+    ];
+    resources.requests = {
+      cpu = "300m";
+      memory = "500Mi";
+    };
+    volumeMounts = [
+      {
+        name = "config-folder";
+        mountPath = "/opt/adguardhome/conf";
+      }
+      {
+        name = "work-folder";
+        mountPath = "/opt/adguardhome/work";
+      }
+    ];
+  };
+
+  podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution = [
+    {
+      labelSelector.matchLabels."app.kubernetes.io/name" = "adguard";
+      topologyKey = "kubernetes.io/hostname";
+    }
+  ];
+
+  volumes = claimName: [
+    {
+      name = "config";
+      configMap = {
+        name = "adguard-cm";
+      };
+    }
+    {
+      name = "users";
+      secret = {
+        secretName = "adguard-users";
+      };
+    }
+    {
+      name = "config-folder";
+      emptyDir = { };
+    }
+    {
+      name = "work-folder";
+      persistentVolumeClaim = {
+        inherit claimName;
+      };
+    }
+  ];
 in
 {
   applications.adguard = {
@@ -87,130 +198,87 @@ in
             requests:
               storage: 1Gi
       ''
+      ''
+        apiVersion: v1
+        kind: PersistentVolumeClaim
+        metadata:
+          name: adguard-secondary-work-encrypted-pvc
+        spec:
+          storageClassName: "longhorn-encrypted"
+          accessModes:
+            - ReadWriteOnce
+          resources:
+            requests:
+              storage: 1Gi
+      ''
     ];
 
     resources = {
-      statefulSets.adguard = {
-        apiVersion = "apps/v1";
-        metadata = {
-          inherit namespace;
-          name = "adguard";
-        };
-        spec = {
-          replicas = 1;
-          selector.matchLabels."app.kubernetes.io/name" = "adguard";
-          template = {
-            metadata.labels = {
-              "app.kubernetes.io/name" = "adguard";
-              "app.kubernetes.io/component" = "app";
+      statefulSets = {
+        adguard = {
+          apiVersion = "apps/v1";
+          metadata = {
+            inherit namespace;
+            name = "adguard";
+            annotations."argocd.argoproj.io/sync-wave" = "1";
+          };
+          spec = {
+            replicas = 1;
+            selector.matchLabels."app.kubernetes.io/name" = "adguard";
+            template = {
+              metadata.labels = {
+                "app.kubernetes.io/name" = "adguard";
+                "app.kubernetes.io/component" = "app";
+              };
+              spec = {
+                securityContext.seccompProfile.type = "RuntimeDefault";
+                initContainers = [ copyConfigContainer ];
+                containers = [ adguardContainer ];
+                volumes = volumes "adguard-work-v2-encrypted-pvc";
+              };
             };
-            spec = {
-              securityContext.seccompProfile.type = "RuntimeDefault";
-              initContainers = [
-                {
-                  name = "copy-base-config";
-                  image = "busybox:1.38.0"; # docker/busybox@semver-coerced
-                  command = [
-                    "/bin/sh"
-                    "-c"
-                    ''
-                      cp -v /tmp/adguardhome.yaml /opt/adguardhome/conf/AdGuardHome.yaml
-                      cat /tmp/users.yaml >> /opt/adguardhome/conf/AdGuardHome.yaml
-                    ''
-                  ];
-                  securityContext = {
-                    allowPrivilegeEscalation = false;
-                    readOnlyRootFilesystem = true;
-                    capabilities.drop = [ "ALL" ];
-                  };
-                  volumeMounts = [
-                    {
-                      name = "config";
-                      mountPath = "/tmp/adguardhome.yaml";
-                      subPath = "adguardhome.yaml";
+          };
+        };
+
+        adguard-secondary = {
+          apiVersion = "apps/v1";
+          metadata = {
+            inherit namespace;
+            name = "adguard-secondary";
+          };
+          spec = {
+            replicas = 1;
+            selector.matchLabels = {
+              "app.kubernetes.io/name" = "adguard";
+              "app.kubernetes.io/instance" = "adguard-secondary";
+            };
+            template = {
+              metadata.labels = {
+                "app.kubernetes.io/name" = "adguard";
+                "app.kubernetes.io/instance" = "adguard-secondary";
+                "app.kubernetes.io/component" = "app";
+              };
+              spec = {
+                securityContext.seccompProfile.type = "RuntimeDefault";
+                affinity = { inherit podAntiAffinity; };
+                initContainers = [ copyConfigContainer ];
+                containers = [
+                  (
+                    adguardContainer
+                    // {
+                      readinessProbe = {
+                        tcpSocket.port = 53;
+                        periodSeconds = 5;
+                      };
+                      lifecycle.preStop.exec.command = [
+                        "sleep"
+                        "5"
+                      ];
                     }
-                    {
-                      name = "users";
-                      mountPath = "/tmp/users.yaml";
-                      subPath = "users.yaml";
-                    }
-                    {
-                      name = "config-folder";
-                      mountPath = "/opt/adguardhome/conf";
-                    }
-                  ];
-                }
-              ];
-              containers = [
-                {
-                  name = "adguard";
-                  image = "docker.io/adguard/adguardhome:v0.107.80"; # docker/adguard/adguardhome@semver
-                  securityContext = {
-                    allowPrivilegeEscalation = false;
-                    readOnlyRootFilesystem = true;
-                  };
-                  ports = [
-                    {
-                      name = "dns-tcp";
-                      containerPort = 53;
-                      protocol = "TCP";
-                    }
-                    {
-                      name = "dns-udp";
-                      containerPort = 53;
-                      protocol = "UDP";
-                    }
-                    {
-                      name = "dhcp";
-                      containerPort = 67;
-                      protocol = "UDP";
-                    }
-                    {
-                      name = "http";
-                      containerPort = 3000;
-                      protocol = "TCP";
-                    }
-                  ];
-                  resources.requests = {
-                    cpu = "300m";
-                    memory = "500Mi";
-                  };
-                  volumeMounts = [
-                    {
-                      name = "config-folder";
-                      mountPath = "/opt/adguardhome/conf";
-                    }
-                    {
-                      name = "work-folder";
-                      mountPath = "/opt/adguardhome/work";
-                    }
-                  ];
-                }
-              ];
-              volumes = [
-                {
-                  name = "config";
-                  configMap = {
-                    name = "adguard-cm";
-                  };
-                }
-                {
-                  name = "users";
-                  secret = {
-                    secretName = "adguard-users";
-                  };
-                }
-                {
-                  name = "config-folder";
-                  emptyDir = { };
-                }
-                {
-                  name = "work-folder";
-                  persistentVolumeClaim = {
-                    claimName = "adguard-work-v2-encrypted-pvc";
-                  };
-                }
-              ];
+                  )
+                ];
+                volumes = volumes "adguard-secondary-work-encrypted-pvc";
+              };
             };
           };
         };
@@ -231,7 +299,7 @@ in
             name = "adguard-dashboard";
           };
           spec = {
-            selector."app.kubernetes.io/name" = "adguard";
+            selector."statefulset.kubernetes.io/pod-name" = "adguard-0";
             ports = [
               {
                 name = "http";
@@ -272,6 +340,16 @@ in
               }
             ];
           };
+        };
+      };
+
+      podDisruptionBudgets.adguard = {
+        metadata = {
+          inherit namespace;
+        };
+        spec = {
+          minAvailable = 1;
+          selector.matchLabels."app.kubernetes.io/name" = "adguard";
         };
       };
 
