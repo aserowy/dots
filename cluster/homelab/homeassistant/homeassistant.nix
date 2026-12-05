@@ -61,6 +61,60 @@ in
         };
       };
 
+      clusters.homeassistant-pg18 = {
+        spec = {
+          instances = 2;
+          imageCatalogRef = {
+            apiGroup = "postgresql.cnpg.io";
+            kind = "ClusterImageCatalog";
+            name = "trixie";
+            major = 18;
+          };
+
+          storage = {
+            size = "4Gi";
+            storageClass = "longhorn-encrypted";
+          };
+
+          bootstrap.initdb = {
+            owner = "homeassistant";
+            database = "homeassistant_db";
+            secret.name = "homeassistant-pg";
+            import = {
+              type = "microservice";
+              databases = [ "homeassistant_db" ];
+              source.externalCluster = "homeassistant-pg17";
+            };
+          };
+
+          externalClusters = [
+            {
+              name = "homeassistant-pg17";
+              connectionParameters = {
+                host = "homeassistant-pg17-rw";
+                user = "homeassistant";
+                dbname = "homeassistant_db";
+                sslmode = "require";
+              };
+              password = {
+                name = "homeassistant-pg";
+                key = "password";
+              };
+            }
+          ];
+
+          resources.requests = {
+            cpu = "300m";
+            memory = "500Mi";
+          };
+
+          managed.services.disabledDefaultServices = [
+            "ro"
+            "r"
+          ];
+        };
+      };
+
       configMaps.homeassistant-cm = {
         metadata = {
           inherit namespace;
@@ -80,7 +134,7 @@ in
           annotations."argocd.argoproj.io/sync-options" = "Replace=true";
         };
         spec = {
-          replicas = 1;
+          replicas = 0;
           selector.matchLabels."app.kubernetes.io/name" = "homeassistant";
           template = {
             metadata.labels = {
