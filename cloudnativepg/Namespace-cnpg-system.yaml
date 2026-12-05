@@ -3,4 +3,6 @@ kind: Namespace
 metadata:
   annotations:
     argocd.argoproj.io/sync-options: Prune=false
+  labels:
+    io.cilium/mtls-enabled: "true"
   name: cnpg-system

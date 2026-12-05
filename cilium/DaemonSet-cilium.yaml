@@ -192,6 +192,8 @@ spec:
               readOnly: true
             - mountPath: /run/xtables.lock
               name: xtables-lock
+            - mountPath: /etc/ztunnel
+              name: cilium-ztunnel-secrets
             - mountPath: /var/lib/cilium/tls/hubble
               name: hubble-tls
               readOnly: true
@@ -463,6 +465,9 @@ spec:
                       path: local-etcd-client-ca.crt
                   name: clustermesh-apiserver-local-cert
                   optional: true
+        - name: cilium-ztunnel-secrets
+          secret:
+            secretName: cilium-ztunnel-secrets
         - hostPath:
             path: /proc/sys/net
             type: Directory

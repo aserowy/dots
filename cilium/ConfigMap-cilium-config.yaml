@@ -78,6 +78,7 @@ data:
   enable-vtep: "false"
   enable-well-known-identities: "false"
   enable-xt-socket-fallback: "true"
+  enable-ztunnel: "true"
   envoy-access-log-buffer-size: "4096"
   envoy-access-log-enabled: "true"
   envoy-base-id: "0"
@@ -162,6 +163,7 @@ data:
   vtep-mac: ""
   vtep-mask: ""
   write-cni-conf-when-ready: /host/etc/cni/net.d/05-cilium.conflist
+  ztunnel-ca-type: internal
 kind: ConfigMap
 metadata:
   name: cilium-config
