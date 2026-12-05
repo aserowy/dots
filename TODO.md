@@ -1,5 +1,12 @@
 # TODO
 
+## Brainpool
+
+- [ ] HPA collabora, gotenberg, tika, imaginary
+- [ ] check if HA is possible for paperless, and other workloads
+- [ ] mtls with spiffe/spire + wireguard
+- [ ] netpol (flavor cilium) with helm chart
+
 ## 9. adguard: second instance behind the DNS VIP (no LAN DNS downtime on restarts)
 
 Today `adguard-0` is the only backend of `adguard-dns` (`192.168.178.230`). Every restart (image
@@ -130,13 +137,13 @@ while true; do dig +short +time=1 +tries=1 @192.168.178.230 example.com >/dev/nu
      annotation may be new. Anything in its `spec.template` would restart `adguard-0` before the
      secondary is up.
 
-- [ ] 💻 Commit, push, wait for the build:
+- [x] 💻 Commit, push, wait for the build:
 
 ```bash
 git commit -am "cluster: add second adguard instance behind dns vip" && git push && sleep 15 && gh run watch "$(gh run list -w build_homelab_yaml -L1 --json databaseId -q '.[0].databaseId')" --exit-status
 ```
 
-- [ ] 🖥 Sync and check: `adguard-0` was **not** restarted (age unchanged), `adguard-secondary-0`
+- [x] 🖥 Sync and check: `adguard-0` was **not** restarted (age unchanged), `adguard-secondary-0`
   is 1/1 Ready on a different node, and the DNS service has two ready endpoints:
 
 ```bash
@@ -193,7 +200,7 @@ kubectl -n adguard port-forward pod/adguard-secondary-0 3000:3000
 git commit -am "cluster: rename primary adguard and harden it with probes and anti-affinity" && git push && sleep 15 && gh run watch "$(gh run list -w build_homelab_yaml -L1 --json databaseId -q '.[0].databaseId')" --exit-status
 ```
 
-- [ ] 🖥 Sync as above. The probe loop shows no `FAIL`. `adguard-0` and `StatefulSet/adguard` are
+- [x] 🖥 Sync as above. The probe loop shows no `FAIL`. `adguard-0` and `StatefulSet/adguard` are
   gone, and `adguard-primary-0` + `adguard-secondary-0` are Ready on different nodes. Both are
   ready endpoints of `adguard-dns`. The dashboard at https://adguard.anderwerse.de works, logs in
   and still shows the old query log (same PVC):
@@ -203,7 +210,7 @@ kubectl -n adguard get statefulsets,pods -o wide
 kubectl -n adguard get endpointslices -l kubernetes.io/service-name=adguard-dns -o jsonpath='{range .items[*].endpoints[*]}{.addresses[0]} ready={.conditions.ready} {.targetRef.name}{"\n"}{end}'
 ```
 
-- [ ] 🖥 Drain test (optional, proves the PDB + anti-affinity). Drain the node of `adguard-primary-0` and
+- [x] 🖥 Drain test (optional, proves the PDB + anti-affinity). Drain the node of `adguard-primary-0` and
   watch the probe loop, then uncordon:
 
 ```bash
@@ -213,50 +220,54 @@ kubectl -n adguard get pods -o wide -w   # wait until adguard-primary-0 is Ready
 kubectl uncordon "$NODE"
 ```
 
-- [ ] 💻 Remove `adguard` from the HA TODO comment in `cluster/homelab/default.nix:4`.
+- [x] 💻 Remove `adguard` from the HA TODO comment in `cluster/homelab/default.nix:4`.
 
 ---
 
-## 10. adguard: v0.107.80 → v1.0.1, one instance at a time
+## 10. adguard: v0.107.80 → v1.0.1, both at once (tests the sync-wave rollout)
 
 Impact analysis: no config migration needed (`schema_version` 28 is migrated to 35 in the
 `emptyDir` on every start, like today's 28 → 34). The removed HTTP APIs and CLI flags are not
 used. The upstream default change does not apply (`1.1.1.1` is set explicitly). Target v1.0.1, not
 v1.0.0: v1.0.1 fixes, among others, "DNS rewrites to same domain rejected" and a query log crash.
 
-Rollback = revert the tag. The config is rebuilt from the ConfigMap on every start, so v0.107.80
-never sees a schema-35 file. Only `work/` persists. Mixed versions for a while are fine.
+Both instances are bumped in one commit through the shared `adguardContainer` binding, exactly
+like a future Renovate PR. This tests the sync waves from §9: Argo updates `adguard-secondary`
+(wave 0), waits until it is Healthy, and only then updates `adguard-primary` (wave 1). There is no
+canary: Argo's health is only the readiness probe (tcp 53), so a functional regression would hit
+both instances. Given the impact analysis, that risk is acceptable.
 
-- [ ] 💻 Commit 1: bump only the secondary with a temporary override in
-  `statefulSets.adguard-secondary`: `containers = [ (adguardContainer // { image =
-  "docker.io/adguard/adguardhome:v1.0.1"; }) ];`. No Renovate comment on the override line.
+Rollback = revert the tag. The config is rebuilt from the ConfigMap on every start, so v0.107.80
+never sees a schema-35 file. Only `work/` persists.
+
+- [x] 💻 Commit: bump the image in the `adguardContainer` binding to
+  `docker.io/adguard/adguardhome:v1.0.1` (keep the Renovate comment). Both StatefulSets change only
+  in their image.
 
 ```bash
-git commit -am "cluster: upgrade secondary adguard to v1.0.1" && git push && sleep 15 && gh run watch "$(gh run list -w build_homelab_yaml -L1 --json databaseId -q '.[0].databaseId')" --exit-status
+git commit -m "cluster: upgrade adguard to v1.0.1" cluster/homelab/adguard/default.nix TODO.md && git push && sleep 15 && gh run watch "$(gh run list -w build_homelab_yaml -L1 --json databaseId -q '.[0].databaseId')" --exit-status
 ```
 
-- [ ] 🖥 Sync (probe loop running, no `FAIL`). Check the version, the migration and filter loading
-  in the logs. Check the UI via port-forward: query log, stats, both rewrites, both filter lists
-  enabled with rule counts:
+- [ ] 🖥 Sync with the probe loop running in one terminal and this watch in another. Expected order:
+  `adguard-secondary-0` restarts and gets `1/1`. Only **after** that does `adguard-primary-0` start
+  terminating. The probe loop shows no `FAIL`. If both terminate at the same time, the waves don't
+  work. Fix that before any further Renovate bump.
 
 ```bash
+kubectl -n argocd annotate application adguard argocd.argoproj.io/refresh=hard --overwrite
+kubectl -n adguard get pods -o wide -w
+```
+
+- [ ] 🖥 Check both instances: image, migration and filter loading in the logs. Check the dashboard
+  at https://adguard.anderwerse.de (primary): login, query log, stats, both rewrites, both filter
+  lists enabled with rule counts. Check the secondary the same way via port-forward:
+
+```bash
+kubectl -n adguard get pods -o jsonpath='{range .items[*]}{.metadata.name} {.spec.containers[0].image}{"\n"}{end}'
+kubectl -n adguard logs adguard-primary-0 | grep -iE "version|schema|migrat|error|filter" | head -30
 kubectl -n adguard logs adguard-secondary-0 | grep -iE "version|schema|migrat|error|filter" | head -30
 kubectl -n adguard port-forward pod/adguard-secondary-0 3000:3000
 ```
-
-- [ ] 🖥 Soak for ~1 day. Check the secondary's logs for errors or restarts
-  (`kubectl -n adguard get pods`).
-
-- [ ] 💻 Commit 2: bump the primary. Change the image in the `adguardContainer` binding to `v1.0.1`
-  and remove the secondary's override again (`containers = [ adguardContainer ];`). The secondary's
-  rendered spec stays the same, so only `adguard-primary-0` restarts.
-
-```bash
-git commit -am "cluster: upgrade primary adguard to v1.0.1" && git push && sleep 15 && gh run watch "$(gh run list -w build_homelab_yaml -L1 --json databaseId -q '.[0].databaseId')" --exit-status
-```
-
-- [ ] 🖥 Sync (probe loop running, no `FAIL`). Check the dashboard at https://adguard.anderwerse.de:
-  login, query log, stats, rewrites, filters.
 
 - [ ] 💻 Since 1.0, minor releases may break compatibility. Make sure Renovate does not auto-merge
   `adguard/adguardhome` updates (check `renovate.json5`; currently no `automerge` is configured).
