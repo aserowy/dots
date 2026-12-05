@@ -133,6 +133,14 @@ let
       cpu = "300m";
       memory = "500Mi";
     };
+    readinessProbe = {
+      tcpSocket.port = 53;
+      periodSeconds = 5;
+    };
+    lifecycle.preStop.exec.command = [
+      "sleep"
+      "5"
+    ];
     volumeMounts = [
       {
         name = "config-folder";
@@ -215,23 +223,28 @@ in
 
     resources = {
       statefulSets = {
-        adguard = {
+        adguard-primary = {
           apiVersion = "apps/v1";
           metadata = {
             inherit namespace;
-            name = "adguard";
+            name = "adguard-primary";
             annotations."argocd.argoproj.io/sync-wave" = "1";
           };
           spec = {
             replicas = 1;
-            selector.matchLabels."app.kubernetes.io/name" = "adguard";
+            selector.matchLabels = {
+              "app.kubernetes.io/name" = "adguard";
+              "app.kubernetes.io/instance" = "adguard-primary";
+            };
             template = {
               metadata.labels = {
                 "app.kubernetes.io/name" = "adguard";
+                "app.kubernetes.io/instance" = "adguard-primary";
                 "app.kubernetes.io/component" = "app";
               };
               spec = {
                 securityContext.seccompProfile.type = "RuntimeDefault";
+                affinity = { inherit podAntiAffinity; };
                 initContainers = [ copyConfigContainer ];
                 containers = [ adguardContainer ];
                 volumes = volumes "adguard-work-v2-encrypted-pvc";
@@ -262,21 +275,7 @@ in
                 securityContext.seccompProfile.type = "RuntimeDefault";
                 affinity = { inherit podAntiAffinity; };
                 initContainers = [ copyConfigContainer ];
-                containers = [
-                  (
-                    adguardContainer
-                    // {
-                      readinessProbe = {
-                        tcpSocket.port = 53;
-                        periodSeconds = 5;
-                      };
-                      lifecycle.preStop.exec.command = [
-                        "sleep"
-                        "5"
-                      ];
-                    }
-                  )
-                ];
+                containers = [ adguardContainer ];
                 volumes = volumes "adguard-secondary-work-encrypted-pvc";
               };
             };
@@ -299,7 +298,7 @@ in
             name = "adguard-dashboard";
           };
           spec = {
-            selector."statefulset.kubernetes.io/pod-name" = "adguard-0";
+            selector."app.kubernetes.io/instance" = "adguard-primary";
             ports = [
               {
                 name = "http";

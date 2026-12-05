@@ -12,29 +12,33 @@ Design:
 - Config is stateless (ConfigMap + users secret copied into an `emptyDir` on every start). Both
   instances get the same config, rewrites, filters and users. Only `work/` (query log, stats,
   filter cache) is per instance, on its own PVC.
-- The web UI keeps a login session per instance. `adguard-dashboard` therefore selects
-  `statefulset.kubernetes.io/pod-name: adguard-0` only. The UI shows only the primary's query
+- The web UI keeps a login session per instance. `adguard-dashboard` therefore selects only the
+  primary (`statefulset.kubernetes.io/pod-name: adguard-0` in commit 1, then
+  `app.kubernetes.io/instance: adguard-primary` after the rename in commit 2). The UI shows only the primary's query
   log and stats. You can reach the secondary with `kubectl port-forward`.
 - `readinessProbe` (tcp 53) and a `preStop` sleep make sure a pod gets traffic only once DNS is up.
   On shutdown, Cilium has time to drop the backend before AdGuard stops.
 - Required pod anti-affinity on `kubernetes.io/hostname`: one node going down never takes out
   both instances. A PDB `minAvailable: 1` covers drains.
-- Argo sync waves: `adguard-secondary` stays in wave 0 and `adguard` gets wave 1. Argo waits until
+- Argo sync waves: `adguard-secondary` stays in wave 0 and the primary gets wave 1. Argo waits until
   wave 0 is healthy before it touches wave 1. A Renovate bump of the shared image then rolls the two
   instances one after the other, never at the same time.
-- The primary's selector (`app.kubernetes.io/name: adguard`) is immutable and stays as it is.
-  It overlaps the secondary's pods, but the StatefulSet controller ignores pods that another
-  controller owns. The secondary uses the narrower selector `name + instance`.
+- The primary's selector (`app.kubernetes.io/name: adguard`) is immutable. Until commit 2 it
+  overlaps the secondary's pods, but the StatefulSet controller ignores pods that another
+  controller owns. Commit 2 renames `StatefulSet/adguard` to `adguard-primary` (Argo auto-prune
+  deletes the old one). The new StatefulSet gets the narrow selector `name + instance`, like the
+  secondary, so the overlap is gone. The PVC `adguard-work-v2-encrypted-pvc` stays, and so does
+  `work/`.
 - Both StatefulSets are written out concretely (metadata, selector, labels). They share plain `let`
   bindings: `copyConfigContainer`, `adguardContainer` (one image line with the Renovate comment),
   `podAntiAffinity` and `volumes = claimName: [ ... ]`.
 - Not covered: if the node that answers ARP for the VIP dies, the L2 lease moves to another node
   after the Cilium lease timeout (a few seconds). Restarting a pod does not move the VIP.
 
-Order matters. The primary's pod template only changes once the secondary is Ready (commit 2), so
-restarting `adguard-0` is covered.
+Order matters. The primary's pod template only changes, and the primary is only replaced by
+`adguard-primary`, once the secondary is Ready (commit 2). That covers the primary being down.
 
-- [ ] 💻 Zero-downtime probe: keep this running in a second terminal during every sync below.
+- [x] 💻 Zero-downtime probe: keep this running in a second terminal during every sync below.
   Any `FAIL` line means DNS was down:
 
 ```bash
@@ -144,7 +148,7 @@ kubectl -n adguard get endpointslices -l kubernetes.io/service-name=adguard-dns 
 kubectl -n adguard logs adguard-secondary-0 | grep -iE "error|filter|listen" | tail -20
 ```
 
-- [ ] 🖥 Check that the secondary really answers LAN queries. Log in at http://localhost:3000.
+- [x] 🖥 Check that the secondary really answers LAN queries. Log in at http://localhost:3000.
   After a minute, its query log should show LAN clients (the VIP spreads queries across both
   instances):
 
@@ -152,27 +156,60 @@ kubectl -n adguard logs adguard-secondary-0 | grep -iE "error|filter|listen" | t
 kubectl -n adguard port-forward pod/adguard-secondary-0 3000:3000
 ```
 
-- [ ] 💻 Commit 2: harden the primary. Move `readinessProbe` + `lifecycle` from the secondary's
-  `adguardContainer // { ... }` override into the `adguardContainer` binding (the secondary then
-  uses plain `[ adguardContainer ]`, its rendered spec stays the same). Add
-  `affinity = { inherit podAntiAffinity; };` to the primary's pod `spec`. Do **not** touch its
-  `selector` (immutable) or its labels. Check with a build that `StatefulSet/adguard-secondary` is
-  unchanged: only `adguard-0` restarts, and the secondary covers it. Keep the probe loop running.
+- [x] 💻 Commit 2: rename and harden the primary. In `cluster/homelab/adguard/default.nix`:
+  1. Move `readinessProbe` + `lifecycle` from the secondary's `adguardContainer // { ... }`
+     override into the `adguardContainer` binding. The secondary then uses plain
+     `[ adguardContainer ]`, and its rendered spec stays the same.
+  2. Rename `statefulSets.adguard` to `statefulSets.adguard-primary` with
+     `name = "adguard-primary";`. Keep the sync-wave annotation and
+     `volumes "adguard-work-v2-encrypted-pvc"`. Set the selector and labels like the secondary:
 
-```bash
-git commit -am "cluster: harden primary adguard with probes and anti-affinity" && git push && sleep 15 && gh run watch "$(gh run list -w build_homelab_yaml -L1 --json databaseId -q '.[0].databaseId')" --exit-status
+```nix
+            selector.matchLabels = {
+              "app.kubernetes.io/name" = "adguard";
+              "app.kubernetes.io/instance" = "adguard-primary";
+            };
+            template = {
+              metadata.labels = {
+                "app.kubernetes.io/name" = "adguard";
+                "app.kubernetes.io/instance" = "adguard-primary";
+                "app.kubernetes.io/component" = "app";
+              };
 ```
 
-- [ ] 🖥 Sync as above. The probe loop shows no `FAIL`. Both pods are Ready on different nodes.
-  The dashboard at https://adguard.anderwerse.de still works and logs in.
+  3. Add `affinity = { inherit podAntiAffinity; };` to its pod `spec`.
+  4. `services.adguard-dashboard.spec.selector`: replace it with
+     `selector."app.kubernetes.io/instance" = "adguard-primary";`.
+  5. Run `nixidy build .#homelab`: `StatefulSet/adguard-secondary` must be byte-identical (it must
+     not restart), `StatefulSet/adguard` is gone and `StatefulSet/adguard-primary` is new.
 
-- [ ] 🖥 Drain test (optional, proves the PDB + anti-affinity). Drain the node of `adguard-0` and
+  On sync, Argo creates `adguard-primary-0` and prunes `StatefulSet/adguard` (and with it
+  `adguard-0`). The PVC can only attach to one node at a time, so `adguard-primary-0` stays in
+  `ContainerCreating` (Multi-Attach) until `adguard-0` has terminated and Longhorn has detached
+  the volume. That can take up to about a minute. The secondary serves DNS meanwhile, but the web UI
+  is down in this window. Keep the probe loop running.
+
+```bash
+git commit -am "cluster: rename primary adguard and harden it with probes and anti-affinity" && git push && sleep 15 && gh run watch "$(gh run list -w build_homelab_yaml -L1 --json databaseId -q '.[0].databaseId')" --exit-status
+```
+
+- [ ] 🖥 Sync as above. The probe loop shows no `FAIL`. `adguard-0` and `StatefulSet/adguard` are
+  gone, and `adguard-primary-0` + `adguard-secondary-0` are Ready on different nodes. Both are
+  ready endpoints of `adguard-dns`. The dashboard at https://adguard.anderwerse.de works, logs in
+  and still shows the old query log (same PVC):
+
+```bash
+kubectl -n adguard get statefulsets,pods -o wide
+kubectl -n adguard get endpointslices -l kubernetes.io/service-name=adguard-dns -o jsonpath='{range .items[*].endpoints[*]}{.addresses[0]} ready={.conditions.ready} {.targetRef.name}{"\n"}{end}'
+```
+
+- [ ] 🖥 Drain test (optional, proves the PDB + anti-affinity). Drain the node of `adguard-primary-0` and
   watch the probe loop, then uncordon:
 
 ```bash
-NODE=$(kubectl -n adguard get pod adguard-0 -o jsonpath='{.spec.nodeName}')
+NODE=$(kubectl -n adguard get pod adguard-primary-0 -o jsonpath='{.spec.nodeName}')
 kubectl drain "$NODE" --ignore-daemonsets --delete-emptydir-data --pod-selector=app.kubernetes.io/name=adguard
-kubectl -n adguard get pods -o wide -w   # wait until adguard-0 is Ready elsewhere, Ctrl-C
+kubectl -n adguard get pods -o wide -w   # wait until adguard-primary-0 is Ready elsewhere, Ctrl-C
 kubectl uncordon "$NODE"
 ```
 
@@ -212,7 +249,7 @@ kubectl -n adguard port-forward pod/adguard-secondary-0 3000:3000
 
 - [ ] 💻 Commit 2: bump the primary. Change the image in the `adguardContainer` binding to `v1.0.1`
   and remove the secondary's override again (`containers = [ adguardContainer ];`). The secondary's
-  rendered spec stays the same, so only `adguard-0` restarts.
+  rendered spec stays the same, so only `adguard-primary-0` restarts.
 
 ```bash
 git commit -am "cluster: upgrade primary adguard to v1.0.1" && git push && sleep 15 && gh run watch "$(gh run list -w build_homelab_yaml -L1 --json databaseId -q '.[0].databaseId')" --exit-status
