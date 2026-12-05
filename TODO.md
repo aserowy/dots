@@ -139,7 +139,7 @@ sops cluster/homelab/homeassistant/homeassistant-secrets.sops.yaml
   `recorder_db_url` from `homeassistant-pg17-rw` to `homeassistant-pg18-rw` (keep everything
   else, including any `.homeassistant.svc...` suffix).
 
-- [ ] 💻 In `cluster/homelab/homeassistant/homeassistant.nix`, remove the bootstrap-only parts from
+- [x] 💻 In `cluster/homelab/homeassistant/homeassistant.nix`, remove the bootstrap-only parts from
   `clusters.homeassistant-pg18` (CNPG ignores them after the bootstrap). **Keep** the old
   `clusters.homeassistant-pg17` block for now:
 
@@ -162,13 +162,13 @@ sops cluster/homelab/homeassistant/homeassistant-secrets.sops.yaml
 -          ];
 ```
 
-- [ ] 💻 Commit, push, wait for the build:
+- [x] 💻 Commit, push, wait for the build:
 
 ```bash
 git commit -am "cluster: switch homeassistant to homeassistant-pg18" && git push && sleep 15 && gh run watch "$(gh run list -w build_homelab_yaml -L1 --json databaseId -q '.[0].databaseId')" --exit-status
 ```
 
-- [ ] 🖥 Sync, check that the secret has the new host, then restart HA (the secret is copied in by
+- [x] 🖥 Sync, check that the secret has the new host, then restart HA (the secret is copied in by
   the init container, so only a restart picks it up):
 
 ```bash
@@ -180,7 +180,7 @@ kubectl -n homeassistant rollout restart statefulset/homeassistant
 kubectl -n homeassistant rollout status statefulset/homeassistant --timeout=10m
 ```
 
-- [ ] 🖥 Verify: no recorder errors, history and energy dashboards show old data, and HA writes
+- [x] 🖥 Verify: no recorder errors, history and energy dashboards show old data, and HA writes
   into the new cluster (run the count twice a minute apart; it should grow):
 
 ```bash

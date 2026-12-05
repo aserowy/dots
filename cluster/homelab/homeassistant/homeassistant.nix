@@ -28,39 +28,6 @@ in
     ];
 
     resources = {
-      clusters.homeassistant-pg17 = {
-        spec = {
-          instances = 2;
-          imageCatalogRef = {
-            apiGroup = "postgresql.cnpg.io";
-            kind = "ClusterImageCatalog";
-            name = "trixie";
-            major = 17;
-          };
-
-          storage = {
-            size = "8Gi";
-            storageClass = "longhorn-encrypted";
-          };
-
-          bootstrap.initdb = {
-            owner = "homeassistant";
-            database = "homeassistant_db";
-            secret.name = "homeassistant-pg";
-          };
-
-          resources.requests = {
-            cpu = "300m";
-            memory = "500Mi";
-          };
-
-          managed.services.disabledDefaultServices = [
-            "ro"
-            "r"
-          ];
-        };
-      };
-
       clusters.homeassistant-pg18 = {
         spec = {
           instances = 2;
