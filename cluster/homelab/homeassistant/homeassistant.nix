@@ -80,28 +80,7 @@ in
             owner = "homeassistant";
             database = "homeassistant_db";
             secret.name = "homeassistant-pg";
-            import = {
-              type = "microservice";
-              databases = [ "homeassistant_db" ];
-              source.externalCluster = "homeassistant-pg17";
-            };
           };
-
-          externalClusters = [
-            {
-              name = "homeassistant-pg17";
-              connectionParameters = {
-                host = "homeassistant-pg17-rw";
-                user = "homeassistant";
-                dbname = "homeassistant_db";
-                sslmode = "require";
-              };
-              password = {
-                name = "homeassistant-pg";
-                key = "password";
-              };
-            }
-          ];
 
           resources.requests = {
             cpu = "300m";
@@ -134,7 +113,7 @@ in
           annotations."argocd.argoproj.io/sync-options" = "Replace=true";
         };
         spec = {
-          replicas = 0;
+          replicas = 1;
           selector.matchLabels."app.kubernetes.io/name" = "homeassistant";
           template = {
             metadata.labels = {
