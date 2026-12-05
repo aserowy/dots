@@ -20,6 +20,13 @@ in
         k8sServiceHost = "192.168.178.201";
         k8sServicePort = 6443;
 
+        # NOTE: mtls between workloads via ztunnel, namespaces are enrolled with label io.cilium/mtls-enabled
+        encryption = {
+          enabled = true;
+          type = "ztunnel";
+          ztunnel.ca.type = "internal";
+        };
+
         kubeProxyReplacement = true;
         l2announcements.enabled = true;
         policyEnforcementMode = "default";

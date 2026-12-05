@@ -89,8 +89,6 @@ in
             4240 # cilium health checks
             4244 # Hubble server
             4245 # Hubble Relay
-            4250 # Mutual Authentication port
-            4251 # Spire Agent health check port (listening on 127.0.0.1 or ::1)
             6060 # cilium-agent pprof server (listening on 127.0.0.1)
             6061 # cilium-operator pprof server (listening on 127.0.0.1)
             6062 # Hubble Relay pprof server (listening on 127.0.0.1)

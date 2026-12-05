@@ -42,6 +42,9 @@ in
     ];
 
     resources = {
+      # NOTE: enroll namespace into cilium ztunnel mtls
+      namespaces.${namespace}.metadata.labels."io.cilium/mtls-enabled" = "true";
+
       statefulSets.rustdesk = {
         apiVersion = "apps/v1";
         metadata = {

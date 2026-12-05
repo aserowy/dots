@@ -21,6 +21,9 @@ in
     inherit namespace;
     createNamespace = true;
 
+    # NOTE: enroll namespace into cilium ztunnel mtls
+    resources.namespaces.${namespace}.metadata.labels."io.cilium/mtls-enabled" = "true";
+
     yamls = [
       (builtins.readFile ./homeassistant-secrets.sops.yaml)
 

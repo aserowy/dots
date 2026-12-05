@@ -72,6 +72,9 @@ in
     };
 
     resources = {
+      # NOTE: enroll namespace into cilium ztunnel mtls
+      namespaces.${namespace}.metadata.labels."io.cilium/mtls-enabled" = "true";
+
       # Allow HAProxy's egress policy to select the Immich server as a backend.
       deployments.immich-server.spec.template.metadata.labels."haproxy/egress" = "allow";
 

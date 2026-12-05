@@ -7,6 +7,9 @@ in
     inherit namespace;
     createNamespace = true;
 
+    # NOTE: enroll namespace into cilium ztunnel mtls
+    resources.namespaces.${namespace}.metadata.labels."io.cilium/mtls-enabled" = "true";
+
     syncPolicy.syncOptions.serverSideApply = true;
 
     helm.releases.cloudnativepg = {

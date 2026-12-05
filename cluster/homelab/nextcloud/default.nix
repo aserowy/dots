@@ -18,6 +18,9 @@ in
     ];
 
     resources = {
+      # NOTE: enroll namespace into cilium ztunnel mtls
+      namespaces.${namespace}.metadata.labels."io.cilium/mtls-enabled" = "true";
+
       certificates.nextcloud-tls-certificate.spec = {
         secretName = "nextcloud-tls-certificate";
         issuerRef = {
