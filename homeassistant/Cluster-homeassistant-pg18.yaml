@@ -7,24 +7,8 @@ spec:
   bootstrap:
     initdb:
       database: homeassistant_db
-      import:
-        databases:
-          - homeassistant_db
-        source:
-          externalCluster: homeassistant-pg17
-        type: microservice
       owner: homeassistant
       secret:
-        name: homeassistant-pg
-  externalClusters:
-    - connectionParameters:
-        dbname: homeassistant_db
-        host: homeassistant-pg17-rw
-        sslmode: require
-        user: homeassistant
-      name: homeassistant-pg17
-      password:
-        key: password
         name: homeassistant-pg
   imageCatalogRef:
     apiGroup: postgresql.cnpg.io

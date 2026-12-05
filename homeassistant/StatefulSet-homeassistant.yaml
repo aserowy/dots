@@ -6,7 +6,7 @@ metadata:
   name: homeassistant
   namespace: homeassistant
 spec:
-  replicas: 0
+  replicas: 1
   selector:
     matchLabels:
       app.kubernetes.io/name: homeassistant
