@@ -26,7 +26,7 @@ spec:
                   app.kubernetes.io/name: adguard
               topologyKey: kubernetes.io/hostname
       containers:
-        - image: docker.io/adguard/adguardhome:v0.107.80
+        - image: docker.io/adguard/adguardhome:v1.0.1
           lifecycle:
             preStop:
               exec:
