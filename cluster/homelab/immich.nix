@@ -64,12 +64,21 @@ in
           controllers.main = {
             # NOTE: omit replicas from the deployment, the hpa owns the replica count
             replicas = null;
-            containers.main.resources = {
-              requests = {
-                cpu = "500m";
-                memory = "2Gi";
-              };
-              limits.memory = "4Gi";
+            # NOTE: ml is cpu bound, a second pod on the same node adds no throughput
+            pod.topologySpreadConstraints = [
+              {
+                maxSkew = 1;
+                topologyKey = "kubernetes.io/hostname";
+                whenUnsatisfiable = "DoNotSchedule";
+                labelSelector.matchLabels = {
+                  "app.kubernetes.io/instance" = "immich";
+                  "app.kubernetes.io/name" = "machine-learning";
+                };
+              }
+            ];
+            containers.main.resources.requests = {
+              cpu = "500m";
+              memory = "2Gi";
             };
           };
           # NOTE: immich-server reuses keep-alive connections, balance per request to reach scaled pods
