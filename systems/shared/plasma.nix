@@ -86,6 +86,7 @@
   };
 
   programs = {
+    kdeconnect.enable = true;
     steam.enable = true;
   };
 
