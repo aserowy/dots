@@ -23,6 +23,7 @@ in
           backupConcurrentLimit = "1";
           concurrentAutomaticEngineUpgradePerNodeLimit = "1";
           concurrentReplicaRebuildPerNodeLimit = "2";
+          nodeDownPodDeletionPolicy = "delete-both-statefulset-and-deployment-pod";
           replicaAutoBalance = "best-effort";
           storageOverProvisioningPercentage = "75";
         };
