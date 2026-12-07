@@ -64,9 +64,12 @@ in
           controllers.main = {
             # NOTE: omit replicas from the deployment, the hpa owns the replica count
             replicas = null;
-            containers.main.resources.requests = {
-              cpu = "500m";
-              memory = "1Gi";
+            containers.main.resources = {
+              requests = {
+                cpu = "500m";
+                memory = "2Gi";
+              };
+              limits.memory = "4Gi";
             };
           };
           persistence.cache = {
