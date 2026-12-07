@@ -63,9 +63,11 @@ spec:
             periodSeconds: 10
             timeoutSeconds: 1
           resources:
+            limits:
+              memory: 4Gi
             requests:
               cpu: 500m
-              memory: 1Gi
+              memory: 2Gi
           startupProbe:
             failureThreshold: 60
             httpGet:
