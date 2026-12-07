@@ -48,6 +48,7 @@ data:
   enable-dynamic-source-lookup-nodeport: "false"
   enable-endpoint-health-checking: "true"
   enable-endpoint-lockdown-on-policy-overflow: "false"
+  enable-envoy-config: "true"
   enable-health-check-loadbalancer-ip: "false"
   enable-health-check-nodeport: "true"
   enable-health-checking: "true"
@@ -82,6 +83,7 @@ data:
   envoy-access-log-buffer-size: "4096"
   envoy-access-log-enabled: "true"
   envoy-base-id: "0"
+  envoy-config-retry-interval: 15s
   envoy-keep-cap-netbindservice: "false"
   envoy-node-locality-enabled: "false"
   external-envoy-proxy: "true"
@@ -107,6 +109,9 @@ data:
   k8s-require-ipv6-pod-cidr: "false"
   kube-proxy-replacement: "true"
   kube-proxy-replacement-healthz-bind-address: ""
+  loadbalancer-l7: envoy
+  loadbalancer-l7-algorithm: round_robin
+  loadbalancer-l7-ports: ""
   max-connected-clusters: "255"
   mesh-auth-enabled: "false"
   mesh-auth-gc-interval: 5m0s
