@@ -32,6 +32,10 @@ in
 
         kubeProxyReplacement = true;
         l2announcements.enabled = true;
+
+        # NOTE: per request load balancing through envoy for services annotated with service.cilium.io/lb-l7,
+        # socket lb pins keep-alive connections to the backend chosen at connect time
+        loadBalancer.l7.backend = "envoy";
         policyEnforcementMode = "default";
 
         hubble = {

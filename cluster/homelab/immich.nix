@@ -72,6 +72,11 @@ in
               limits.memory = "4Gi";
             };
           };
+          # NOTE: immich-server reuses keep-alive connections, balance per request to reach scaled pods
+          service.main.annotations = {
+            "service.cilium.io/lb-l7" = "enabled";
+            "service.cilium.io/lb-l7-algorithm" = "least_request";
+          };
           persistence.cache = {
             type = "persistentVolumeClaim";
             size = "2Gi";
