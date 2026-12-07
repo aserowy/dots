@@ -130,7 +130,7 @@
         imaginary = {
           enabled = true;
           resources.requests = {
-            cpu = "100m";
+            cpu = "250m";
             memory = "1Gi";
           };
         };

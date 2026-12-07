@@ -10,7 +10,7 @@
       chart = charts.collabora-online.collabora-online;
 
       values = {
-        # NOTE: without dynamic load hpa is not necessary
+        # NOTE: documents are pinned to a pod via WOPISrc hashing, scaling disrupts open sessions.
         autoscaling.enabled = false;
         replicaCount = 1;
         collabora = {

@@ -61,6 +61,14 @@ in
 
         machine-learning = {
           enabled = true;
+          controllers.main = {
+            # NOTE: omit replicas from the deployment, the hpa owns the replica count
+            replicas = null;
+            containers.main.resources.requests = {
+              cpu = "500m";
+              memory = "1Gi";
+            };
+          };
           persistence.cache = {
             type = "persistentVolumeClaim";
             size = "2Gi";
@@ -77,6 +85,36 @@ in
 
       # Allow HAProxy's egress policy to select the Immich server as a backend.
       deployments.immich-server.spec.template.metadata.labels."haproxy/egress" = "allow";
+
+      horizontalPodAutoscalers.immich-machine-learning = {
+        apiVersion = "autoscaling/v2";
+        metadata = {
+          inherit namespace;
+        };
+        spec = {
+          scaleTargetRef = {
+            apiVersion = "apps/v1";
+            kind = "Deployment";
+            name = "immich-machine-learning";
+          };
+          minReplicas = 1;
+          maxReplicas = 2;
+          metrics = [
+            {
+              type = "Resource";
+              resource = {
+                name = "cpu";
+                target = {
+                  type = "Utilization";
+                  averageUtilization = 80;
+                };
+              };
+            }
+          ];
+          # NOTE: model loading is slow, avoid flapping
+          behavior.scaleDown.stabilizationWindowSeconds = 600;
+        };
+      };
 
       clusters.immich-pg18 = {
         spec = {

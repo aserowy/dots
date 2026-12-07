@@ -10,7 +10,7 @@
             name = "gotenberg";
           };
           spec = {
-            replicas = 3;
+            replicas = 1;
             selector.matchLabels."app.kubernetes.io/name" = "gotenberg";
             strategy.type = "RollingUpdate";
             template = {
