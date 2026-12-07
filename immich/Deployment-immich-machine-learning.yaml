@@ -63,8 +63,6 @@ spec:
             periodSeconds: 10
             timeoutSeconds: 1
           resources:
-            limits:
-              memory: 4Gi
             requests:
               cpu: 500m
               memory: 2Gi
@@ -85,6 +83,14 @@ spec:
       hostNetwork: false
       hostPID: false
       serviceAccountName: immich-machine-learning
+      topologySpreadConstraints:
+        - labelSelector:
+            matchLabels:
+              app.kubernetes.io/instance: immich
+              app.kubernetes.io/name: machine-learning
+          maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
       volumes:
         - name: cache
           persistentVolumeClaim:
