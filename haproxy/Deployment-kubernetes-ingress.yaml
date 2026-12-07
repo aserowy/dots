@@ -129,6 +129,14 @@ spec:
         runAsUser: 1000
       serviceAccountName: kubernetes-ingress
       terminationGracePeriodSeconds: 60
+      topologySpreadConstraints:
+        - labelSelector:
+            matchLabels:
+              app.kubernetes.io/instance: kubernetes-ingress
+              app.kubernetes.io/name: kubernetes-ingress
+          maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
       volumes:
         - emptyDir:
             medium: Memory
