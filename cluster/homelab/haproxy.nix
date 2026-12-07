@@ -15,14 +15,36 @@ in
       chart = charts.haproxytech.kubernetes-ingress;
 
       values = {
-        controller.defaultTLSSecret.secret = "default-tls-certificate";
+        controller = {
+          defaultTLSSecret.secret = "default-tls-certificate";
 
-        controller.service = {
-          labels = {
-            "cilium/ippool" = "haproxy";
-            "cilium/l2" = "announce";
+          # NOTE: all ingress traffic passes haproxy, keep two controllers on different nodes
+          replicaCount = 2;
+
+          PodDisruptionBudget = {
+            enable = true;
+            minAvailable = 1;
           };
-          type = "LoadBalancer";
+
+          topologySpreadConstraints = [
+            {
+              maxSkew = 1;
+              topologyKey = "kubernetes.io/hostname";
+              whenUnsatisfiable = "DoNotSchedule";
+              labelSelector.matchLabels = {
+                "app.kubernetes.io/name" = "kubernetes-ingress";
+                "app.kubernetes.io/instance" = "kubernetes-ingress";
+              };
+            }
+          ];
+
+          service = {
+            labels = {
+              "cilium/ippool" = "haproxy";
+              "cilium/l2" = "announce";
+            };
+            type = "LoadBalancer";
+          };
         };
       };
     };
