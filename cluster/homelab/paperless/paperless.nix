@@ -265,7 +265,7 @@ in
               containers = [
                 {
                   name = "rclone-move";
-                  image = "rclone/rclone:1.76.0"; # docker/rclone/rclone@semver-coerced
+                  image = "rclone/rclone:1.76.1"; # docker/rclone/rclone@semver-coerced
                   imagePullPolicy = "IfNotPresent";
                   args = [
                     "move"
