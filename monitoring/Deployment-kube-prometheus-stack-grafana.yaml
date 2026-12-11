@@ -4,8 +4,8 @@ metadata:
   labels:
     app.kubernetes.io/instance: kube-prometheus-stack
     app.kubernetes.io/name: grafana
-    app.kubernetes.io/version: 13.3.1
-    helm.sh/chart: grafana-14.5.0
+    app.kubernetes.io/version: 13.3.2
+    helm.sh/chart: grafana-14.6.1
   name: kube-prometheus-stack-grafana
   namespace: monitoring
 spec:
@@ -26,7 +26,7 @@ spec:
       labels:
         app.kubernetes.io/instance: kube-prometheus-stack
         app.kubernetes.io/name: grafana
-        app.kubernetes.io/version: 13.3.1
+        app.kubernetes.io/version: 13.3.2
         haproxy/egress: allow
     spec:
       automountServiceAccountToken: true
@@ -136,12 +136,12 @@ spec:
               value: /etc/grafana/provisioning
             - name: GF_UNIFIED_STORAGE_INDEX_PATH
               value: /var/lib/grafana-search/bleve
-          image: docker.io/grafana/grafana:13.3.1-distroless
+          image: docker.io/grafana/grafana:13.3.2-distroless
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 10
             httpGet:
-              path: /api/health
+              path: /healthz
               port: grafana
             initialDelaySeconds: 60
             timeoutSeconds: 30

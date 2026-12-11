@@ -6,8 +6,8 @@ metadata:
     app.kubernetes.io/instance: kube-prometheus-stack
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/part-of: kube-prometheus
-    app.kubernetes.io/version: 93.9.0
-    chart: kube-prometheus-stack-93.9.0
+    app.kubernetes.io/version: 94.1.0
+    chart: kube-prometheus-stack-94.1.0
     heritage: Helm
     release: kube-prometheus-stack
   name: kube-prometheus-alertmanager
@@ -31,9 +31,9 @@ spec:
           weight: 100
   alertmanagerConfigNamespaceSelector: {}
   alertmanagerConfigSelector: {}
-  automountServiceAccountToken: true
+  automountServiceAccountToken: false
   externalUrl: http://kube-prometheus-alertmanager.monitoring:9093
-  image: quay.io/prometheus/alertmanager:v0.35.0
+  image: quay.io/prometheus/alertmanager:v0.35.1
   imagePullPolicy: IfNotPresent
   listenLocal: false
   logFormat: logfmt
@@ -65,4 +65,4 @@ spec:
           requests:
             storage: 256Mi
         storageClassName: longhorn-encrypted
-  version: v0.35.0
+  version: v0.35.1
