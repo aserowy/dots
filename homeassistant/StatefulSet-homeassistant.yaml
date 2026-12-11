@@ -21,7 +21,7 @@ spec:
         - env:
             - name: TZ
               value: Europe/Berlin
-          image: homeassistant/home-assistant:2026.12.0
+          image: homeassistant/home-assistant:2026.12.2
           livenessProbe:
             httpGet:
               path: /
