@@ -21,7 +21,7 @@ spec:
               value: "true"
             - name: CHROMIUM_ALLOW_LIST
               value: file:///tmp/.*
-          image: docker.io/gotenberg/gotenberg:9.10.2
+          image: docker.io/gotenberg/gotenberg:9.10.3
           name: gotenberg
           ports:
             - containerPort: 3000
