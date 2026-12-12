@@ -7,8 +7,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-dex-server
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.6.2
-    helm.sh/chart: argo-cd-10.19.0
+    app.kubernetes.io/version: v3.6.3
+    helm.sh/chart: argo-cd-10.20.0
   name: argocd-dex-server
   namespace: argocd
 spec:
@@ -28,7 +28,7 @@ spec:
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: argocd-dex-server
         app.kubernetes.io/part-of: argocd
-        app.kubernetes.io/version: v3.6.2
+        app.kubernetes.io/version: v3.6.3
     spec:
       affinity:
         podAntiAffinity:
@@ -108,7 +108,7 @@ spec:
             - -f
             - /usr/local/bin/argocd
             - /shared/argocd-dex
-          image: quay.io/argoproj/argocd:v3.6.2
+          image: quay.io/argoproj/argocd:v3.6.3
           imagePullPolicy: IfNotPresent
           name: copyutil
           resources: {}
