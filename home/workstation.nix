@@ -24,10 +24,10 @@
 
     packages = with pkgs; [
       discord
+      euro-office-desktopeditors
       firefox
       nautilus
       nextcloud-client
-      onlyoffice-desktopeditors
       pyfa
       reaper
       rustdesk-flutter
