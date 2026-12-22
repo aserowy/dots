@@ -17,6 +17,7 @@ in
       components = {
         broot.enable = true;
         git.enable = true;
+        pi.enable = true;
         television.enable = true;
         zellij.enable = true;
       };

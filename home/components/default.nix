@@ -15,6 +15,7 @@
     ./lf
     ./logseq
     ./opencode
+    ./pi
     ./starship
     ./swaync
     ./swww

@@ -1,4 +1,17 @@
 { noctalia, pkgs, ... }:
+let
+  # NOTE: services.pipewire.jack.enable is deprecated (global LD_LIBRARY_PATH), so only reaper
+  # gets pipewire's libjack, like `pw-jack reaper` would, to keep its JACK backend working
+  reaper = pkgs.symlinkJoin {
+    name = "reaper";
+    paths = [ pkgs.reaper ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      wrapProgram $out/bin/reaper \
+        --prefix LD_LIBRARY_PATH : ${pkgs.pipewire.jack}/lib
+    '';
+  };
+in
 {
   imports = [
     noctalia.homeModules.default
