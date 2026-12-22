@@ -15,6 +15,7 @@ in
   config = mkIf cnfg.enable {
     home = {
       components = {
+        broot.enable = true;
         git.enable = true;
         television.enable = true;
         zellij.enable = true;
@@ -32,7 +33,6 @@ in
         curl
         fd
         lazygit
-        yeet
 
         unixtools.watch
       ];

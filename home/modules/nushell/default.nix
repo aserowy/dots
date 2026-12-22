@@ -58,8 +58,8 @@ in
           ) config.home.sessionVariables;
 
           shellAliases = {
+            br = "broot";
             cat = "bat";
-            y = "yeet";
 
             gad = "git add";
             gada = "git add --all";

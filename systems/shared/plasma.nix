@@ -24,7 +24,7 @@
       ghostty
       git
       neovim
-      yeet
+      broot
 
       kdePackages.discover
       kdePackages.dragon

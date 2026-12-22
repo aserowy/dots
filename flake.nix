@@ -48,14 +48,6 @@
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    yeet = {
-      url = "github:aserowy/yeet";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        flake-parts.follows = "flake-parts";
-        rust-overlay.follows = "rust-overlay";
-      };
-    };
     zjstatus = {
       url = "github:dj95/zjstatus";
       inputs = {
@@ -78,7 +70,6 @@
       nixpkgs,
       noctalia,
       sops,
-      yeet,
       zjstatus,
       ...
     }:
@@ -105,7 +96,6 @@
             {
               nixpkgs.overlays = [
                 neocode.overlays.default
-                yeet.overlays.default
                 (final: prev: { zjstatus = zjstatus.packages.${prev.stdenv.hostPlatform.system}.default; })
               ];
             }
@@ -120,7 +110,6 @@
             {
               nixpkgs.overlays = [
                 neocode.overlays.default
-                yeet.overlays.default
                 (final: prev: { zjstatus = zjstatus.packages.${prev.stdenv.hostPlatform.system}.default; })
               ];
             }
@@ -159,12 +148,6 @@
             sops.nixosModules.sops
             ./sops.nix
 
-            {
-              nixpkgs.overlays = [
-                yeet.overlays.default
-              ];
-            }
-
             ./systems/grans
             {
               imports = [ ./users ];
@@ -185,12 +168,6 @@
           system = "x86_64-linux";
           modules = [
             disko.nixosModules.disko
-
-            {
-              nixpkgs.overlays = [
-                yeet.overlays.default
-              ];
-            }
 
             ./systems/musicstation
             {
@@ -215,12 +192,6 @@
             sops.nixosModules.sops
             ./sops.nix
 
-            {
-              nixpkgs.overlays = [
-                yeet.overlays.default
-              ];
-            }
-
             ./systems/sims
             {
               imports = [ ./users ];
@@ -244,7 +215,6 @@
             {
               nixpkgs.overlays = [
                 neocode.overlays.default
-                yeet.overlays.default
                 (final: prev: { zjstatus = zjstatus.packages.${prev.stdenv.hostPlatform.system}.default; })
               ];
               nixpkgs.config.permittedInsecurePackages = [

@@ -1,0 +1,28 @@
+# show hidden files (-h), git status (-g) and file sizes (-s) by default
+default_flags: "-ghs"
+
+date_time_format: "%Y/%m/%d %H:%M"
+
+# hide noise
+special_paths: {
+  "**/node_modules": { show: "never" }
+  "**/.git": { show: "never" }
+  "**/target": { show: "never" }
+  "**/__pycache__": { show: "never" }
+}
+
+# show selection mark (the `*` on the current line)
+show_selection_mark: true
+
+# highlight matching characters during path search
+show_matching_characters_on_path_searches: true
+
+# preview syntax theme
+syntax_theme: OceanDark
+
+imports: [
+  verbs.hjson
+
+  # uses the terminal's 16 ansi colors, so it follows the terminal theme (bluloco)
+  skins/native-16.hjson
+]

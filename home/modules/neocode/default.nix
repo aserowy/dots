@@ -42,7 +42,6 @@ in
         ripgrep
         tree-sitter
         unzip
-        yeet
       ];
 
       sessionVariables = {

@@ -21,7 +21,7 @@ $env.NU_LIB_DIRS = [
 ]
 
 let tab_names = ['nvim' 'ssh']
-let command_expansion = [[short extended]; ['e.g. y' 'yeet']]
+let command_expansion = [[short extended]; ['e.g. br' 'broot']]
 
 $env.config = {
     show_banner: false

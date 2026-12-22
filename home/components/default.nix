@@ -4,6 +4,7 @@
     ./alacritty
     ./bitwarden
     ./brave
+    ./broot
     ./direnv
     ./foot
     ./fuzzel

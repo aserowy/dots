@@ -114,7 +114,7 @@ debug {
 binds {
     Mod+B allow-inhibiting=false { spawn "brave"; }
     Mod+T allow-inhibiting=false { spawn "ghostty"; }
-    Mod+E { spawn "ghostty" "-e" "yeet"; }
+    Mod+E { spawn "ghostty" "-e" "broot"; }
 
     Mod+Space allow-inhibiting=false { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
     Mod+V { spawn  "noctalia" "msg" "panel-toggle" "clipboard"; }

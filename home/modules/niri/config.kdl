@@ -118,7 +118,7 @@ window-rule {
 binds {
     Mod+B { spawn "brave"; }
     Mod+T { spawn "ghostty"; }
-    Mod+E { spawn "ghostty" "-e" "yeet"; }
+    Mod+E { spawn "ghostty" "-e" "broot"; }
 
     Mod+Space { spawn "fuzzel" "--list-executables-in-path"; }
 
