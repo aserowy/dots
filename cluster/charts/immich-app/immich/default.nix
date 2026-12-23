@@ -5,7 +5,7 @@ in
   repo = "oci://ghcr.io/immich-app/immich-charts";
   chart = "immich";
   version = "0.14.0";
-  chartHash = "sha256-Nj9kifEjGhulJ2+9ktv58wAFYiCLuxH9Q04TOyKC4x8=";
+  chartHash = "sha256-+3CgspyHhIQqZsoSpYGa4M0M5psZWqTcXN1M7vzn6DU=";
 
   vendoredCommonSchema = {
     remoteBaseUrl = "https://raw.githubusercontent.com/bjw-s-labs/helm-charts/common-${commonSchemaVersion}/charts/library/common";
