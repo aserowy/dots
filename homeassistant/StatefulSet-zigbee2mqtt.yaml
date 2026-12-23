@@ -17,7 +17,7 @@ spec:
         app.kubernetes.io/name: zigbee2mqtt
     spec:
       containers:
-        - image: docker.io/koenkk/zigbee2mqtt:2.14.3
+        - image: docker.io/koenkk/zigbee2mqtt:2.14.4
           livenessProbe:
             httpGet:
               path: /
