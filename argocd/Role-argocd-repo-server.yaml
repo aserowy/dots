@@ -8,6 +8,6 @@ metadata:
     app.kubernetes.io/name: argocd-repo-server
     app.kubernetes.io/part-of: argocd
     app.kubernetes.io/version: v3.6.3
-    helm.sh/chart: argo-cd-10.20.0
+    helm.sh/chart: argo-cd-10.20.2
   name: argocd-repo-server
   namespace: argocd
