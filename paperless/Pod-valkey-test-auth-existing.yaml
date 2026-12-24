@@ -8,8 +8,8 @@ metadata:
     app.kubernetes.io/instance: valkey
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: valkey
-    app.kubernetes.io/version: 9.2.1
-    helm.sh/chart: valkey-1.1.0
+    app.kubernetes.io/version: 9.2.2
+    helm.sh/chart: valkey-1.1.1
   name: valkey-test-auth-existing
   namespace: paperless
 spec:
@@ -34,7 +34,7 @@ spec:
           echo "✓ Received expected error: $PING_RESULT"
           echo "⚠ Manual verification recommended for usersExistingSecret configuration"
           exit 0
-      image: docker.io/valkey/valkey:9.2.1
+      image: docker.io/valkey/valkey:9.2.2
       imagePullPolicy: IfNotPresent
       name: test-auth
       securityContext:

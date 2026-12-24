@@ -6,8 +6,8 @@ metadata:
     app.kubernetes.io/instance: valkey
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: valkey
-    app.kubernetes.io/version: 9.2.1
-    helm.sh/chart: valkey-1.1.0
+    app.kubernetes.io/version: 9.2.2
+    helm.sh/chart: valkey-1.1.1
   name: valkey
   namespace: paperless
 spec:
@@ -21,7 +21,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/initconfig: 9de8d687bc803bfb49a5033c94948c92
+        checksum/initconfig: ef7f628435ee0fc57d000ff9664babe0
       labels:
         app.kubernetes.io/component: valkey
         app.kubernetes.io/instance: valkey
@@ -39,7 +39,7 @@ spec:
                 secretKeyRef:
                   key: default
                   name: valkey-users
-          image: docker.io/valkey/valkey:9.2.1
+          image: docker.io/valkey/valkey:9.2.2
           imagePullPolicy: IfNotPresent
           livenessProbe:
             exec:
@@ -94,7 +94,7 @@ spec:
       initContainers:
         - command:
             - /scripts/init.sh
-          image: docker.io/valkey/valkey:9.2.1
+          image: docker.io/valkey/valkey:9.2.2
           imagePullPolicy: IfNotPresent
           name: init
           securityContext:
