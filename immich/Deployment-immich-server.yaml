@@ -6,8 +6,8 @@ metadata:
     app.kubernetes.io/instance: immich
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: server
-    app.kubernetes.io/version: v3.2.0
-    helm.sh/chart: immich-0.13.4
+    app.kubernetes.io/version: v4.0.0
+    helm.sh/chart: immich-0.14.0
   name: immich-server
   namespace: immich
 spec:
@@ -45,11 +45,11 @@ spec:
                 secretKeyRef:
                   key: user
                   name: database
-            - name: IMMICH_MACHINE_LEARNING_URL
+            - name: IMMICH_CONFIG_MACHINE_LEARNING_URLS
               value: http://immich-machine-learning:3003
             - name: REDIS_HOSTNAME
               value: immich-valkey
-          image: ghcr.io/immich-app/immich-server:v3.2.0
+          image: ghcr.io/immich-app/immich-server:v4.0.0
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
@@ -81,6 +81,8 @@ spec:
             periodSeconds: 10
             timeoutSeconds: 1
           volumeMounts:
+            - mountPath: /cache
+              name: cache
             - mountPath: /data
               name: data
       dnsPolicy: ClusterFirst
@@ -90,6 +92,8 @@ spec:
       hostPID: false
       serviceAccountName: immich-server
       volumes:
+        - emptyDir: {}
+          name: cache
         - name: data
           persistentVolumeClaim:
             claimName: immich-library-encrypted-pvc

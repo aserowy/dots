@@ -6,8 +6,8 @@ metadata:
     app.kubernetes.io/instance: immich
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: valkey
-    app.kubernetes.io/version: v3.2.0
-    helm.sh/chart: immich-0.13.4
+    app.kubernetes.io/version: v4.0.0
+    helm.sh/chart: immich-0.14.0
   name: immich-valkey
   namespace: immich
 spec:
@@ -30,11 +30,11 @@ spec:
       automountServiceAccountToken: false
       containers:
         - env:
-            - name: IMMICH_MACHINE_LEARNING_URL
+            - name: IMMICH_CONFIG_MACHINE_LEARNING_URLS
               value: http://immich-machine-learning:3003
             - name: REDIS_HOSTNAME
               value: immich-valkey
-          image: docker.io/valkey/valkey:9.1.2-alpine@sha256:48332870af354a799964c0012ae1194a0bf2bf894eb508f945810596dc2d8d11
+          image: docker.io/valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a
           imagePullPolicy: IfNotPresent
           livenessProbe:
             exec:
