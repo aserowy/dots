@@ -5,8 +5,8 @@ metadata:
     app.kubernetes.io/instance: cloudnativepg
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: cloudnative-pg
-    app.kubernetes.io/version: 1.30.2
-    helm.sh/chart: cloudnative-pg-0.29.2
+    app.kubernetes.io/version: 1.31.0
+    helm.sh/chart: cloudnative-pg-0.30.0
   name: cnpg-mutating-webhook-configuration
 webhooks:
   - admissionReviewVersions:
