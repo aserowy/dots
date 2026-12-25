@@ -1166,6 +1166,10 @@ let
           );
           apply = attrsToList;
         };
+        "immediateShutdownTimeout" = mkOption {
+          description = "The time in seconds that is allowed for a PostgreSQL instance to stop\nafter an immediate shutdown request (used, for example, when a primary\nmust step down and cannot wait for a graceful shutdown). Once this time\nhas passed with PostgreSQL still running, the instance is considered\nunresponsive. Default value is 30 seconds.";
+          type = (types.nullOr types.int);
+        };
         "inheritedMetadata" = mkOption {
           description = "Metadata that will be inherited by all objects related to the Cluster";
           type = (types.nullOr (submoduleOf "postgresql.cnpg.io.v1.ClusterSpecInheritedMetadata"));
@@ -1197,11 +1201,11 @@ let
           type = (types.nullOr (submoduleOf "postgresql.cnpg.io.v1.ClusterSpecManaged"));
         };
         "maxSyncReplicas" = mkOption {
-          description = "The target value for the synchronous replication quorum, that can be\ndecreased if the number of ready standbys is lower than this.\nUndefined or 0 disable synchronous replication.";
+          description = "The target value for the synchronous replication quorum, that can be\ndecreased if the number of ready standbys is lower than this.\nUndefined or 0 disable synchronous replication.\n\nDeprecated: this field will be removed in CloudNativePG 1.33.0.\nUse `.spec.postgresql.synchronous` instead.";
           type = (types.nullOr (types.withMinimum 0 types.int));
         };
         "minSyncReplicas" = mkOption {
-          description = "Minimum number of instances required in synchronous replication with the\nprimary. Undefined or 0 allow writes to complete when no standby is\navailable.";
+          description = "Minimum number of instances required in synchronous replication with the\nprimary. Undefined or 0 allow writes to complete when no standby is\navailable.\n\nDeprecated: this field will be removed in CloudNativePG 1.33.0.\nUse `.spec.postgresql.synchronous` instead.";
           type = (types.nullOr (types.withMinimum 0 types.int));
         };
         "monitoring" = mkOption {
@@ -1298,6 +1302,17 @@ let
           description = "Resources requirements of every generated Pod. Please refer to\nhttps://kubernetes.io/docs/concepts/configuration/manage-resources-containers/\nfor more information.";
           type = (types.nullOr (submoduleOf "postgresql.cnpg.io.v1.ClusterSpecResources"));
         };
+        "resourcesUpdateStrategy" = mkOption {
+          description = "How changes to `resources` reach running instances: `recreate`\n(default) rolls the Pods, `inPlace` resizes them when possible and\nrolls them otherwise. `inPlace` requires Kubernetes 1.33 or later.";
+          type = (
+            types.nullOr (
+              types.enum [
+                "recreate"
+                "inPlace"
+              ]
+            )
+          );
+        };
         "schedulerName" = mkOption {
           description = "If specified, the pod will be dispatched by specified Kubernetes\nscheduler. If not specified, the pod will be dispatched by the default\nscheduler. More info:\nhttps://kubernetes.io/docs/concepts/scheduling-eviction/kube-scheduler/";
           type = (types.nullOr types.str);
@@ -1319,7 +1334,7 @@ let
           type = (types.nullOr (submoduleOf "postgresql.cnpg.io.v1.ClusterSpecServiceAccountTemplate"));
         };
         "smartShutdownTimeout" = mkOption {
-          description = "The time in seconds that controls the window of time reserved for the smart shutdown of Postgres to complete.\nMake sure you reserve enough time for the operator to request a fast shutdown of Postgres\n(that is: `stopDelay` - `smartShutdownTimeout`). Default is 180 seconds.";
+          description = "The time in seconds that controls the window of time reserved for the smart shutdown of Postgres to complete.\nMake sure you reserve enough time for the operator to request a fast shutdown of Postgres\n(that is: `stopDelay` - `smartShutdownTimeout`). The default is 0 seconds, which\nskips the smart shutdown and requests a fast shutdown right away.\nBefore version 1.31, the default was 180 seconds.";
           type = (types.nullOr types.int);
         };
         "startDelay" = mkOption {
@@ -1383,6 +1398,7 @@ let
         "imageName" = mkOverride 1002 null;
         "imagePullPolicy" = mkOverride 1002 null;
         "imagePullSecrets" = mkOverride 1002 null;
+        "immediateShutdownTimeout" = mkOverride 1002 null;
         "inheritedMetadata" = mkOverride 1002 null;
         "livenessProbeTimeout" = mkOverride 1002 null;
         "logLevel" = mkOverride 1002 null;
@@ -1406,6 +1422,7 @@ let
         "replica" = mkOverride 1002 null;
         "replicationSlots" = mkOverride 1002 null;
         "resources" = mkOverride 1002 null;
+        "resourcesUpdateStrategy" = mkOverride 1002 null;
         "schedulerName" = mkOverride 1002 null;
         "seccompProfile" = mkOverride 1002 null;
         "securityContext" = mkOverride 1002 null;
@@ -3066,6 +3083,10 @@ let
     "postgresql.cnpg.io.v1.ClusterSpecBootstrapInitdb" = {
 
       options = {
+        "allowPublicConnectToPostgres" = mkOption {
+          description = "Allows the `PUBLIC` pseudo-role to keep the `CONNECT` privilege on the\n`postgres` database, as PostgreSQL grants it by default. When `false`\n(the default), the operator revokes it when the cluster is bootstrapped.\nIt only applies when the cluster is bootstrapped with `initdb`: the\nprivileges of existing databases are never changed.";
+          type = (types.nullOr types.bool);
+        };
         "builtinLocale" = mkOption {
           description = "Specifies the locale name when the builtin provider is used.\nThis option requires `localeProvider` to be set to `builtin`.\nAvailable from PostgreSQL 17.";
           type = (types.nullOr types.str);
@@ -3161,6 +3182,7 @@ let
       };
 
       config = {
+        "allowPublicConnectToPostgres" = mkOverride 1002 null;
         "builtinLocale" = mkOverride 1002 null;
         "dataChecksums" = mkOverride 1002 null;
         "database" = mkOverride 1002 null;
@@ -3479,6 +3501,10 @@ let
     "postgresql.cnpg.io.v1.ClusterSpecBootstrapPg_basebackup" = {
 
       options = {
+        "additionalArgs" = mkOption {
+          description = "List of custom options to pass to the `pg_basebackup` command.\n\nIMPORTANT: Use with caution. The operator rejects the options it relies on,\nas listed in the bootstrap documentation, but it does not validate the\nothers, and some of them may still interfere with its intended\nfunctionality or design.\nYou are responsible for ensuring that the provided options are compatible\nwith your environment and PostgreSQL version.";
+          type = (types.nullOr (types.listOf types.str));
+        };
         "database" = mkOption {
           description = "Name of the database used by the application. Default: `app`.";
           type = (types.nullOr types.str);
@@ -3495,12 +3521,26 @@ let
           description = "The name of the server of which we need to take a physical backup";
           type = (types.withMinLength 1 types.str);
         };
+        "tablespaceMapping" = mkOption {
+          description = "Maps each tablespace declared in `spec.tablespaces` to its location\nin the source instance.";
+          type = (
+            types.nullOr (
+              coerceAttrsOfSubmodulesToListByKey
+                "postgresql.cnpg.io.v1.ClusterSpecBootstrapPg_basebackupTablespaceMapping"
+                "name"
+                [ "name" ]
+            )
+          );
+          apply = attrsToList;
+        };
       };
 
       config = {
+        "additionalArgs" = mkOverride 1002 null;
         "database" = mkOverride 1002 null;
         "owner" = mkOverride 1002 null;
         "secret" = mkOverride 1002 null;
+        "tablespaceMapping" = mkOverride 1002 null;
       };
 
     };
@@ -3510,6 +3550,22 @@ let
         "name" = mkOption {
           description = "Name of the referent.";
           type = types.str;
+        };
+      };
+
+      config = { };
+
+    };
+    "postgresql.cnpg.io.v1.ClusterSpecBootstrapPg_basebackupTablespaceMapping" = {
+
+      options = {
+        "name" = mkOption {
+          description = "Name of the tablespace, as declared in `spec.tablespaces`.";
+          type = (types.withMinLength 1 types.str);
+        };
+        "sourceLocation" = mkOption {
+          description = "Absolute path of the tablespace in the source instance. It must not\ncontain the `=` or `\\` characters and must be unique among the entries.";
+          type = (types.withMinLength 1 types.str);
         };
       };
 
@@ -5080,7 +5136,7 @@ let
           type = (types.nullOr types.bool);
         };
         "validUntil" = mkOption {
-          description = "Date and time after which the role's password is no longer valid.\nWhen omitted, the password will never expire (default).";
+          description = "Date and time after which the role's password is no longer valid.\nWhen omitted, the password will never expire (default).\nOn a `DatabaseRole` whose password the operator generates with a\n`password.duration`, this is controlled by the operator instead: the role\nis valid until the generated password expires, and setting `validUntil`\nexplicitly is rejected.";
           type = (types.nullOr types.str);
         };
       };
@@ -6042,7 +6098,7 @@ let
           type = (types.nullOr (types.listOf types.str));
         };
         "syncReplicaElectionConstraint" = mkOption {
-          description = "Requirements to be met by sync replicas. This will affect how the \"synchronous_standby_names\" parameter will be\nset up.";
+          description = "Requirements to be met by sync replicas. This will affect how the \"synchronous_standby_names\" parameter will be\nset up.\n\nThis field only applies to the legacy synchronous replication method.\n\nDeprecated: this field will be removed in CloudNativePG 1.33.0, along\nwith the method. Use the failure domain options of\n`.spec.postgresql.synchronous` instead.";
           type = (
             types.nullOr (
               submoduleOf "postgresql.cnpg.io.v1.ClusterSpecPostgresqlSyncReplicaElectionConstraint"
@@ -6328,9 +6384,17 @@ let
             ]
           );
         };
+        "nodeFailureDomainKeys" = mkOption {
+          description = "NodeFailureDomainKeys is a list of Node label keys used to define\nfailure domains. The values are read exclusively from the labels of the\nNode hosting each instance Pod: when a Node cannot be found (for\nexample, drained or deleted after the Pod was scheduled), the whole\ntopology extraction fails and the constraint is not applied. When set,\nthe operator selects synchronous replicas from instances running on\nnodes whose label values differ from the primary's node for all the\nspecified keys, so that synchronous replication spans failure domains\nsuch as availability zones or regions.\nWhen the replicas in failure domains different from the primary's are\nnot enough to satisfy the configured number of synchronous standbys,\nthe constraint is not applied and synchronous replicas are selected as\nif this field were not set.\nMutually exclusive with `podFailureDomainKeys`.";
+          type = (types.nullOr (types.listOf types.str));
+        };
         "number" = mkOption {
           description = "Specifies the number of synchronous standby servers that\ntransactions must wait for responses from.";
           type = types.int;
+        };
+        "podFailureDomainKeys" = mkOption {
+          description = "PodFailureDomainKeys is a list of Pod label keys used to define failure\ndomains. The values are read exclusively from the labels of each\ninstance Pod: a listed label that is not present on the Pod makes the\nwhole topology extraction fail, so that the constraint is not applied,\nand the Node hosting the Pod is never consulted. When\nset, the operator selects synchronous replicas from instances whose\nlabel values differ from the primary's for all the specified keys, so\nthat synchronous replication spans failure domains such as availability\nzones or regions. Starting from Kubernetes 1.35, the\n`topology.kubernetes.io/zone` and `topology.kubernetes.io/region`\nlabels are automatically copied from the Node onto each Pod at\nscheduling time.\nWhen the replicas in failure domains different from the primary's are\nnot enough to satisfy the configured number of synchronous standbys,\nthe constraint is not applied and synchronous replicas are selected as\nif this field were not set.\nMutually exclusive with `nodeFailureDomainKeys`.";
+          type = (types.nullOr (types.listOf types.str));
         };
         "standbyNamesPost" = mkOption {
           description = "A user-defined list of application names to be added to\n`synchronous_standby_names` after local cluster pods (the order is\nonly useful for priority-based synchronous replication).";
@@ -6346,6 +6410,8 @@ let
         "dataDurability" = mkOverride 1002 null;
         "failoverQuorum" = mkOverride 1002 null;
         "maxStandbyNamesFromCluster" = mkOverride 1002 null;
+        "nodeFailureDomainKeys" = mkOverride 1002 null;
+        "podFailureDomainKeys" = mkOverride 1002 null;
         "standbyNamesPost" = mkOverride 1002 null;
         "standbyNamesPre" = mkOverride 1002 null;
       };
@@ -6416,7 +6482,7 @@ let
           type = (types.nullOr types.int);
         };
         "isolationCheck" = mkOption {
-          description = "Configure the feature that extends the liveness probe for a primary\ninstance. In addition to the basic checks, this reports whether the\nprimary is isolated from the Kubernetes API server and from its\nreplicas, so the kubelet restarts it through the normal\ncontainer-termination path (a smart shutdown, bounded by\n`.spec.smartShutdownTimeout`) when a network partition or API\nunavailability is detected. Enabled by default.";
+          description = "Configure the primary isolation check, which stops a primary whose\nprimary lease has gone past its renew deadline without a successful\nrenewal, when at least one other instance is unreachable or names a\ndifferent target primary, so that it stops accepting writes it can no\nlonger safely serve. Its reaction time is set by the `primaryLease`\ntimings and by `requestTimeout`, not by the liveness probe settings this\nstanza lives under. Enabled by default.";
           type = (types.nullOr (submoduleOf "postgresql.cnpg.io.v1.ClusterSpecProbesLivenessIsolationCheck"));
         };
         "periodSeconds" = mkOption {
@@ -6456,7 +6522,7 @@ let
           type = (types.nullOr types.int);
         };
         "enabled" = mkOption {
-          description = "Whether primary isolation checking is enabled for the liveness probe";
+          description = "Whether primary isolation checking is enabled. When disabled, an\nisolated primary is not stopped, but a primary that reaches a peer\nreporting a different target primary still is.";
           type = (types.nullOr types.bool);
         };
         "requestTimeout" = mkOption {
@@ -8275,6 +8341,10 @@ let
           description = "DemotionToken is a JSON token containing the information\nfrom pg_controldata such as Database system identifier, Latest checkpoint's\nTimeLineID, Latest checkpoint's REDO location, Latest checkpoint's REDO\nWAL file, and Time of latest checkpoint";
           type = (types.nullOr types.str);
         };
+        "divergedInstances" = mkOption {
+          description = "DivergedInstances reports the non-primary instances that replayed WAL\npast the point where the current primary's timeline forked away from\ntheirs, so they can never follow it again. Each instance detects this\nfrom its own pg_wal. The operator fences it and drops its replication\nslot on the primary. The entry is removed when the instance stops\nreporting a divergence or, once parked, when its PGDATA PVC is replaced\nor removed.";
+          type = (types.nullOr (types.attrsOf types.attrs));
+        };
         "firstRecoverabilityPoint" = mkOption {
           description = "The first recoverability point, stored as a date in RFC3339 format.\nThis field is calculated from the content of FirstRecoverabilityPointByMethod.\n\nDeprecated: the field is not set for backup plugins.";
           type = (types.nullOr types.str);
@@ -8466,6 +8536,7 @@ let
         "currentPrimaryTimestamp" = mkOverride 1002 null;
         "danglingPVC" = mkOverride 1002 null;
         "demotionToken" = mkOverride 1002 null;
+        "divergedInstances" = mkOverride 1002 null;
         "firstRecoverabilityPoint" = mkOverride 1002 null;
         "firstRecoverabilityPointByMethod" = mkOverride 1002 null;
         "healthyPVC" = mkOverride 1002 null;
@@ -9244,6 +9315,10 @@ let
           description = "Name of the role";
           type = types.str;
         };
+        "password" = mkOption {
+          description = "Password configures how the operator manages the password of this role,\ninstead of requiring a pre-existing Secret through `passwordSecret` or\ndisabling it through `disablePassword`. Mutually exclusive with both.";
+          type = (types.nullOr (submoduleOf "postgresql.cnpg.io.v1.DatabaseRoleSpecPassword"));
+        };
         "passwordSecret" = mkOption {
           description = "Secret containing the password of the role (if present).\nIf null, the password will be ignored unless DisablePassword is set.\nWhen set, the secret must follow the `kubernetes.io/basic-auth` format\nand contain both a `username` and a `password` field.";
           type = (types.nullOr (submoduleOf "postgresql.cnpg.io.v1.DatabaseRoleSpecPasswordSecret"));
@@ -9257,7 +9332,7 @@ let
           type = (types.nullOr types.bool);
         };
         "validUntil" = mkOption {
-          description = "Date and time after which the role's password is no longer valid.\nWhen omitted, the password will never expire (default).";
+          description = "Date and time after which the role's password is no longer valid.\nWhen omitted, the password will never expire (default).\nOn a `DatabaseRole` whose password the operator generates with a\n`password.duration`, this is controlled by the operator instead: the role\nis valid until the generated password expires, and setting `validUntil`\nexplicitly is rejected.";
           type = (types.nullOr types.str);
         };
       };
@@ -9275,6 +9350,7 @@ let
         "inRoles" = mkOverride 1002 null;
         "inherit" = mkOverride 1002 null;
         "login" = mkOverride 1002 null;
+        "password" = mkOverride 1002 null;
         "passwordSecret" = mkOverride 1002 null;
         "replication" = mkOverride 1002 null;
         "superuser" = mkOverride 1002 null;
@@ -9285,14 +9361,24 @@ let
     "postgresql.cnpg.io.v1.DatabaseRoleSpecClientCertificate" = {
 
       options = {
+        "duration" = mkOption {
+          description = "Duration is the lifetime of the generated client certificate, at least one\nminute. Expressed in Go duration units, so a day has to be written as\nhours: 90 days is `2160h`. Defaults to the operator's\n`CERTIFICATE_DURATION` setting (90 days).";
+          type = (types.nullOr types.str);
+        };
         "enabled" = mkOption {
           description = "Enabled turns on client certificate issuance for this role. When true,\nthe role must have login enabled. Defaults to true when the block is present.";
           type = (types.nullOr types.bool);
         };
+        "renewBefore" = mkOption {
+          description = "RenewBefore is how long before expiry the certificate is renewed, in Go\nduration units, at most half of `duration` and only accepted together with\nit. Defaults to the operator's `EXPIRING_CHECK_THRESHOLD` setting (7 days),\ncapped at half the lifetime. Renewal generates a new private key along with\nthe new certificate.";
+          type = (types.nullOr types.str);
+        };
       };
 
       config = {
+        "duration" = mkOverride 1002 null;
         "enabled" = mkOverride 1002 null;
+        "renewBefore" = mkOverride 1002 null;
       };
 
     };
@@ -9307,6 +9393,85 @@ let
 
       config = {
         "name" = mkOverride 1002 null;
+      };
+
+    };
+    "postgresql.cnpg.io.v1.DatabaseRoleSpecPassword" = {
+
+      options = {
+        "criteria" = mkOption {
+          description = "Criteria constrains the generated password. Only meaningful when `mode`\nis `generate`.";
+          type = (types.nullOr (submoduleOf "postgresql.cnpg.io.v1.DatabaseRoleSpecPasswordCriteria"));
+        };
+        "duration" = mkOption {
+          description = "Duration is the lifetime of the generated password, at least one minute:\nonce it is reached, minus `renewBefore`, the operator generates a new\npassword and applies it to the role. When unset, the password is generated\nonce and never rotated. Only allowed when `mode` is `generate`, since\nnothing else here rotates a password.";
+          type = (types.nullOr types.str);
+        };
+        "mode" = mkOption {
+          description = "Mode governs how the operator manages the password of this role, and is\nrequired whenever the `password` stanza is present: `generate` generates\nand rotates a password kept in a Secret the operator owns; `secret`\nreads the password from an existing Secret named by `secret`, without\ngenerating or owning one; `external` stops managing it, deleting any\nSecret previously generated and setting the password it held to NULL,\nwhile leaving a password it never generated untouched; `setNull` sets the\npassword of the role to NULL in PostgreSQL, disabling password\nauthentication for it. It has no default, since asking for a password\nwithout saying how it is managed is ambiguous, and cannot be removed\nonce set: the mode always has to say what happens to the password.";
+          type = (
+            types.enum [
+              "generate"
+              "secret"
+              "external"
+              "setNull"
+            ]
+          );
+        };
+        "renewBefore" = mkOption {
+          description = "RenewBefore is how long before the end of its lifetime the password is\nrotated. Only meaningful together with `duration`, and it must be at most\nhalf of it, so that the password is not due for rotation as soon as it is\ngenerated. Defaults to the operator's `EXPIRING_CHECK_THRESHOLD` setting\n(7 days), capped at half of the lifetime. Only allowed when `mode` is\n`generate`, since nothing else here rotates a password.";
+          type = (types.nullOr types.str);
+        };
+        "secret" = mkOption {
+          description = "Secret is the name of the Secret holding the password of this role: the\none the operator generates into and never overwrites if it does not own\n(when `mode` is `generate`, defaulting to `<databaserole-name>-password`),\nor an existing one to read the password from, required and never written\nto (when `mode` is `secret`). Only meaningful in those two modes.";
+          type = (types.nullOr types.str);
+        };
+      };
+
+      config = {
+        "criteria" = mkOverride 1002 null;
+        "duration" = mkOverride 1002 null;
+        "renewBefore" = mkOverride 1002 null;
+        "secret" = mkOverride 1002 null;
+      };
+
+    };
+    "postgresql.cnpg.io.v1.DatabaseRoleSpecPasswordCriteria" = {
+
+      options = {
+        "allowRepeat" = mkOption {
+          description = "AllowRepeat allows the same character to appear more than once in the\ngenerated password.";
+          type = (types.nullOr types.bool);
+        };
+        "digits" = mkOption {
+          description = "Digits is the number of digits in the generated password. Defaults to 25%\nof its length, and never to more than 10: unless `allowRepeat` is set, the\ngenerator cannot use the same digit twice.";
+          type = (types.nullOr (types.withMinimum 0 types.int));
+        };
+        "length" = mkOption {
+          description = "Length of the generated password.";
+          type = (types.nullOr (types.withMaximum 1024 (types.withMinimum 8 types.int)));
+        };
+        "noUpper" = mkOption {
+          description = "NoUpper disables uppercase characters in the generated password.";
+          type = (types.nullOr types.bool);
+        };
+        "symbolCharacters" = mkOption {
+          description = "SymbolCharacters is the set of symbols the generated password can draw\nfrom. Defaults to the symbols of the generator (``~!@#$%^&*()_+`-={}|[]\\:\"<>?,./``).\nOnly ASCII punctuation is accepted: a letter or a digit here would collide\nwith the rest of the password when `allowRepeat` is not set, and whitespace\nwould be trimmed away before the password is applied to the role.";
+          type = (types.nullOr (types.withMinLength 1 types.str));
+        };
+        "symbols" = mkOption {
+          description = "Symbols is the number of symbol characters in the generated password.\nDefaults to 0.";
+          type = (types.nullOr (types.withMinimum 0 types.int));
+        };
+      };
+
+      config = {
+        "allowRepeat" = mkOverride 1002 null;
+        "digits" = mkOverride 1002 null;
+        "length" = mkOverride 1002 null;
+        "noUpper" = mkOverride 1002 null;
+        "symbolCharacters" = mkOverride 1002 null;
+        "symbols" = mkOverride 1002 null;
       };
 
     };
@@ -9347,6 +9512,10 @@ let
           description = "A sequence number representing the latest\ndesired state that was synchronized";
           type = (types.nullOr types.int);
         };
+        "password" = mkOption {
+          description = "Password holds the observed state of the generated password, when password\ngeneration is enabled.";
+          type = (types.nullOr (submoduleOf "postgresql.cnpg.io.v1.DatabaseRoleStatusPassword"));
+        };
         "secretResourceVersion" = mkOption {
           description = "SecretResourceVersion is the resource version of the password secret\nlast applied to the role; a change to it triggers reconciliation.";
           type = (types.nullOr types.str);
@@ -9359,6 +9528,7 @@ let
         "conditions" = mkOverride 1002 null;
         "message" = mkOverride 1002 null;
         "observedGeneration" = mkOverride 1002 null;
+        "password" = mkOverride 1002 null;
         "secretResourceVersion" = mkOverride 1002 null;
       };
 
@@ -9419,6 +9589,45 @@ let
 
       config = {
         "observedGeneration" = mkOverride 1002 null;
+      };
+
+    };
+    "postgresql.cnpg.io.v1.DatabaseRoleStatusPassword" = {
+
+      options = {
+        "appliedExpiration" = mkOption {
+          description = "AppliedExpiration is the expiration last applied to the role as its\nVALID UNTIL, in RFC3339 format. Written by the instance manager, not the\noperator, and used to tell whether the role still needs to be applied\nafter `expiration` moved without the password Secret changing.";
+          type = (types.nullOr types.str);
+        };
+        "expiration" = mkOption {
+          description = "Expiration is the time at which the generated password is considered\nexpired, in RFC3339 format: the operator rotates it `renewBefore` ahead of\nthat. It is empty when rotation is not enabled.";
+          type = (types.nullOr types.str);
+        };
+        "issuedAt" = mkOption {
+          description = "IssuedAt is the time the current generated password was issued, in RFC3339\nformat. The expiration and rotation deadline are derived from it and the\nrole's current duration/renewBefore, recomputed on every reconciliation.";
+          type = (types.nullOr types.str);
+        };
+        "message" = mkOption {
+          description = "Message contains a human-readable explanation of the current password\nstatus, such as why generation was skipped or why an existing Secret was\nleft untouched.";
+          type = (types.nullOr types.str);
+        };
+        "pendingRevocation" = mkOption {
+          description = "PendingRevocation is set by the operator when it deleted the Secret\nholding a password it had generated, and the role stopped managing the\npassword instead of replacing it: the password is still set on the role\nin PostgreSQL and nothing can read it any more, so it has to be set to\nNULL. The instance manager clears it once it has done so.";
+          type = (types.nullOr types.bool);
+        };
+        "secretName" = mkOption {
+          description = "SecretName is the name of the Secret the password was generated into. The\noperator records it to recognize the Secret as its own once the role stops\ngenerating a password, or starts generating it somewhere else, and delete\nwhat it left behind.";
+          type = (types.nullOr types.str);
+        };
+      };
+
+      config = {
+        "appliedExpiration" = mkOverride 1002 null;
+        "expiration" = mkOverride 1002 null;
+        "issuedAt" = mkOverride 1002 null;
+        "message" = mkOverride 1002 null;
+        "pendingRevocation" = mkOverride 1002 null;
+        "secretName" = mkOverride 1002 null;
       };
 
     };
@@ -9525,6 +9734,10 @@ let
           description = "Maps to the `OWNER` parameter of `CREATE DATABASE`.\nMaps to the `OWNER TO` command of `ALTER DATABASE`.\nThe role name of the user who owns the database inside PostgreSQL.";
           type = types.str;
         };
+        "permissions" = mkOption {
+          description = "Permissions defines the privileges to grant or revoke on the database\nitself, keyed by privilege. Each entry carries a role name and a type of\n`grant` (default) or `revoke`, mirroring the existing usage model.";
+          type = (types.nullOr (submoduleOf "postgresql.cnpg.io.v1.DatabaseSpecPermissions"));
+        };
         "schemas" = mkOption {
           description = "The list of schemas to be managed in the database";
           type = (
@@ -9570,6 +9783,7 @@ let
         "localeCType" = mkOverride 1002 null;
         "localeCollate" = mkOverride 1002 null;
         "localeProvider" = mkOverride 1002 null;
+        "permissions" = mkOverride 1002 null;
         "schemas" = mkOverride 1002 null;
         "servers" = mkOverride 1002 null;
         "tablespace" = mkOverride 1002 null;
@@ -9719,11 +9933,161 @@ let
 
       options = {
         "name" = mkOption {
-          description = "Name of the usage";
+          description = "Name of the role, or `public` to target all roles";
           type = types.str;
         };
         "type" = mkOption {
-          description = "The type of usage";
+          description = "Whether the privilege is granted to or revoked from the role";
+          type = (
+            types.nullOr (
+              types.enum [
+                "grant"
+                "revoke"
+              ]
+            )
+          );
+        };
+      };
+
+      config = {
+        "type" = mkOverride 1002 null;
+      };
+
+    };
+    "postgresql.cnpg.io.v1.DatabaseSpecPermissions" = {
+
+      options = {
+        "all" = mkOption {
+          description = "List of roles for which every database privilege (`CONNECT`, `CREATE`\nand `TEMPORARY`) is granted or revoked. This is only a shortcut: it is\nexpanded into the three individual privileges before reconciliation, and\nthe status reports the expanded entries.";
+          type = (
+            types.nullOr (
+              coerceAttrsOfSubmodulesToListByKey "postgresql.cnpg.io.v1.DatabaseSpecPermissionsAll" "name" [ ]
+            )
+          );
+          apply = attrsToList;
+        };
+        "connect" = mkOption {
+          description = "List of roles for which the `CONNECT` privilege on the database is granted or revoked.\nMaps to `GRANT CONNECT ON DATABASE ... TO ...` / `REVOKE CONNECT ON DATABASE ... FROM ...`.";
+          type = (
+            types.nullOr (
+              coerceAttrsOfSubmodulesToListByKey "postgresql.cnpg.io.v1.DatabaseSpecPermissionsConnect" "name" [ ]
+            )
+          );
+          apply = attrsToList;
+        };
+        "create" = mkOption {
+          description = "List of roles for which the `CREATE` privilege on the database is granted or revoked.\nMaps to `GRANT CREATE ON DATABASE ... TO ...` / `REVOKE CREATE ON DATABASE ... FROM ...`.";
+          type = (
+            types.nullOr (
+              coerceAttrsOfSubmodulesToListByKey "postgresql.cnpg.io.v1.DatabaseSpecPermissionsCreate" "name" [ ]
+            )
+          );
+          apply = attrsToList;
+        };
+        "temporary" = mkOption {
+          description = "List of roles for which the `TEMPORARY` privilege on the database is granted or revoked.\nMaps to `GRANT TEMPORARY ON DATABASE ... TO ...` / `REVOKE TEMPORARY ON DATABASE ... FROM ...`.";
+          type = (
+            types.nullOr (
+              coerceAttrsOfSubmodulesToListByKey "postgresql.cnpg.io.v1.DatabaseSpecPermissionsTemporary" "name"
+                [ ]
+            )
+          );
+          apply = attrsToList;
+        };
+      };
+
+      config = {
+        "all" = mkOverride 1002 null;
+        "connect" = mkOverride 1002 null;
+        "create" = mkOverride 1002 null;
+        "temporary" = mkOverride 1002 null;
+      };
+
+    };
+    "postgresql.cnpg.io.v1.DatabaseSpecPermissionsAll" = {
+
+      options = {
+        "name" = mkOption {
+          description = "Name of the role, or `public` to target all roles";
+          type = types.str;
+        };
+        "type" = mkOption {
+          description = "Whether the privilege is granted to or revoked from the role";
+          type = (
+            types.nullOr (
+              types.enum [
+                "grant"
+                "revoke"
+              ]
+            )
+          );
+        };
+      };
+
+      config = {
+        "type" = mkOverride 1002 null;
+      };
+
+    };
+    "postgresql.cnpg.io.v1.DatabaseSpecPermissionsConnect" = {
+
+      options = {
+        "name" = mkOption {
+          description = "Name of the role, or `public` to target all roles";
+          type = types.str;
+        };
+        "type" = mkOption {
+          description = "Whether the privilege is granted to or revoked from the role";
+          type = (
+            types.nullOr (
+              types.enum [
+                "grant"
+                "revoke"
+              ]
+            )
+          );
+        };
+      };
+
+      config = {
+        "type" = mkOverride 1002 null;
+      };
+
+    };
+    "postgresql.cnpg.io.v1.DatabaseSpecPermissionsCreate" = {
+
+      options = {
+        "name" = mkOption {
+          description = "Name of the role, or `public` to target all roles";
+          type = types.str;
+        };
+        "type" = mkOption {
+          description = "Whether the privilege is granted to or revoked from the role";
+          type = (
+            types.nullOr (
+              types.enum [
+                "grant"
+                "revoke"
+              ]
+            )
+          );
+        };
+      };
+
+      config = {
+        "type" = mkOverride 1002 null;
+      };
+
+    };
+    "postgresql.cnpg.io.v1.DatabaseSpecPermissionsTemporary" = {
+
+      options = {
+        "name" = mkOption {
+          description = "Name of the role, or `public` to target all roles";
+          type = types.str;
+        };
+        "type" = mkOption {
+          description = "Whether the privilege is granted to or revoked from the role";
           type = (
             types.nullOr (
               types.enum [
@@ -9759,14 +10123,102 @@ let
           type = types.str;
         };
         "owner" = mkOption {
-          description = "The role name of the user who owns the schema inside PostgreSQL.\nIt maps to the `AUTHORIZATION` parameter of `CREATE SCHEMA` and the\n`OWNER TO` command of `ALTER SCHEMA`.";
+          description = "The role name of the user who owns the schema inside PostgreSQL.\nIt maps to the `AUTHORIZATION` parameter of `CREATE SCHEMA` and the\n`OWNER TO` command of `ALTER SCHEMA`. If left empty, the schema is\nowned by `postgres`, the role CloudNativePG uses to connect to the\ndatabase.";
           type = (types.nullOr types.str);
+        };
+        "permissions" = mkOption {
+          description = "Permissions defines the privileges to grant or revoke on the schema,\nkeyed by privilege. Each entry carries a role name and a type of\n`grant` (default) or `revoke`, mirroring the existing usage model.";
+          type = (types.nullOr (submoduleOf "postgresql.cnpg.io.v1.DatabaseSpecSchemasPermissions"));
         };
       };
 
       config = {
         "ensure" = mkOverride 1002 null;
         "owner" = mkOverride 1002 null;
+        "permissions" = mkOverride 1002 null;
+      };
+
+    };
+    "postgresql.cnpg.io.v1.DatabaseSpecSchemasPermissions" = {
+
+      options = {
+        "create" = mkOption {
+          description = "List of roles for which the `CREATE` privilege on the schema is granted or revoked.\nMaps to `GRANT CREATE ON SCHEMA ... TO ...` / `REVOKE CREATE ON SCHEMA ... FROM ...`.";
+          type = (
+            types.nullOr (
+              coerceAttrsOfSubmodulesToListByKey "postgresql.cnpg.io.v1.DatabaseSpecSchemasPermissionsCreate"
+                "name"
+                [ ]
+            )
+          );
+          apply = attrsToList;
+        };
+        "usage" = mkOption {
+          description = "List of roles for which the `USAGE` privilege on the schema is granted or revoked.\nMaps to `GRANT USAGE ON SCHEMA ... TO ...` / `REVOKE USAGE ON SCHEMA ... FROM ...`.";
+          type = (
+            types.nullOr (
+              coerceAttrsOfSubmodulesToListByKey "postgresql.cnpg.io.v1.DatabaseSpecSchemasPermissionsUsage"
+                "name"
+                [ ]
+            )
+          );
+          apply = attrsToList;
+        };
+      };
+
+      config = {
+        "create" = mkOverride 1002 null;
+        "usage" = mkOverride 1002 null;
+      };
+
+    };
+    "postgresql.cnpg.io.v1.DatabaseSpecSchemasPermissionsCreate" = {
+
+      options = {
+        "name" = mkOption {
+          description = "Name of the role, or `public` to target all roles";
+          type = types.str;
+        };
+        "type" = mkOption {
+          description = "Whether the privilege is granted to or revoked from the role";
+          type = (
+            types.nullOr (
+              types.enum [
+                "grant"
+                "revoke"
+              ]
+            )
+          );
+        };
+      };
+
+      config = {
+        "type" = mkOverride 1002 null;
+      };
+
+    };
+    "postgresql.cnpg.io.v1.DatabaseSpecSchemasPermissionsUsage" = {
+
+      options = {
+        "name" = mkOption {
+          description = "Name of the role, or `public` to target all roles";
+          type = types.str;
+        };
+        "type" = mkOption {
+          description = "Whether the privilege is granted to or revoked from the role";
+          type = (
+            types.nullOr (
+              types.enum [
+                "grant"
+                "revoke"
+              ]
+            )
+          );
+        };
+      };
+
+      config = {
+        "type" = mkOverride 1002 null;
       };
 
     };
@@ -9852,11 +10304,11 @@ let
 
       options = {
         "name" = mkOption {
-          description = "Name of the usage";
+          description = "Name of the role, or `public` to target all roles";
           type = types.str;
         };
         "type" = mkOption {
-          description = "The type of usage";
+          description = "Whether the privilege is granted to or revoked from the role";
           type = (
             types.nullOr (
               types.enum [
@@ -9906,6 +10358,15 @@ let
           description = "A sequence number representing the latest\ndesired state that was synchronized";
           type = (types.nullOr types.int);
         };
+        "permissions" = mkOption {
+          description = "Permissions is the status of the managed database permissions, with\none entry per privilege and role (`all` is reported expanded)";
+          type = (
+            types.nullOr (
+              coerceAttrsOfSubmodulesToListByKey "postgresql.cnpg.io.v1.DatabaseStatusPermissions" "name" [ ]
+            )
+          );
+          apply = attrsToList;
+        };
         "schemas" = mkOption {
           description = "Schemas is the status of the managed schemas";
           type = (
@@ -9932,6 +10393,7 @@ let
         "fdws" = mkOverride 1002 null;
         "message" = mkOverride 1002 null;
         "observedGeneration" = mkOverride 1002 null;
+        "permissions" = mkOverride 1002 null;
         "schemas" = mkOverride 1002 null;
         "servers" = mkOverride 1002 null;
       };
@@ -9972,6 +10434,36 @@ let
         };
         "name" = mkOption {
           description = "The name of the object";
+          type = types.str;
+        };
+      };
+
+      config = {
+        "message" = mkOverride 1002 null;
+      };
+
+    };
+    "postgresql.cnpg.io.v1.DatabaseStatusPermissions" = {
+
+      options = {
+        "applied" = mkOption {
+          description = "True if the privilege granted by the database owner to the role\nmatches the requested change";
+          type = types.bool;
+        };
+        "message" = mkOption {
+          description = "Message is the reconciliation message of this entry";
+          type = (types.nullOr types.str);
+        };
+        "name" = mkOption {
+          description = "The name of the role";
+          type = types.str;
+        };
+        "privilege" = mkOption {
+          description = "The privilege: `CONNECT`, `CREATE` or `TEMPORARY`";
+          type = types.str;
+        };
+        "type" = mkOption {
+          description = "The requested change";
           type = types.str;
         };
       };
