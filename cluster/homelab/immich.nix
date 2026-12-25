@@ -88,7 +88,7 @@ in
           };
           persistence.cache = {
             type = "persistentVolumeClaim";
-            size = "2Gi";
+            size = "10Gi";
             accessMode = "ReadWriteMany";
             storageClass = "longhorn-encrypted-nobackup";
           };
