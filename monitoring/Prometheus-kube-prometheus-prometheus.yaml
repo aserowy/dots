@@ -6,8 +6,8 @@ metadata:
     app.kubernetes.io/instance: kube-prometheus-stack
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/part-of: kube-prometheus
-    app.kubernetes.io/version: 95.0.0
-    chart: kube-prometheus-stack-95.0.0
+    app.kubernetes.io/version: 96.2.0
+    chart: kube-prometheus-stack-96.2.0
     heritage: Helm
     release: kube-prometheus-stack
   name: kube-prometheus-prometheus
@@ -39,7 +39,7 @@ spec:
   enableOTLPReceiver: false
   externalUrl: http://kube-prometheus-prometheus.monitoring:9090
   hostNetwork: false
-  image: quay.io/prometheus/prometheus:v3.16.0-distroless
+  image: quay.io/prometheus/prometheus:v3.17.0-distroless
   imagePullPolicy: IfNotPresent
   listenLocal: false
   logFormat: logfmt
@@ -99,5 +99,5 @@ spec:
         storageClassName: longhorn-encrypted-nobackup
   tsdb:
     outOfOrderTimeWindow: 0s
-  version: v3.16.0-distroless
+  version: v3.17.0-distroless
   walCompression: true
