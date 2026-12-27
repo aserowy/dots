@@ -71,7 +71,7 @@ in
               initContainers = [
                 {
                   name = "copy-base-config";
-                  image = "mikefarah/yq:4.54.3"; # docker/mikefarah/yq@semver-coerced
+                  image = "mikefarah/yq:4.55.1"; # docker/mikefarah/yq@semver-coerced
                   securityContext = {
                     allowPrivilegeEscalation = false;
                     readOnlyRootFilesystem = true;
