@@ -24,7 +24,7 @@
                 containers = [
                   {
                     name = "gotenberg";
-                    image = "docker.io/gotenberg/gotenberg:9.13.1"; # docker/gotenberg/gotenberg@semver-coerced
+                    image = "docker.io/gotenberg/gotenberg:9.15.0"; # docker/gotenberg/gotenberg@semver-coerced
                     securityContext = {
                       allowPrivilegeEscalation = false;
                       readOnlyRootFilesystem = true;
