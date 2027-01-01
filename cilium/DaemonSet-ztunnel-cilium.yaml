@@ -5,7 +5,7 @@ metadata:
     app: ztunnel-cilium
     app.kubernetes.io/name: ztunnel-cilium
     app.kubernetes.io/part-of: cilium
-    helm.sh/chart: cilium-1.20.5
+    helm.sh/chart: cilium-1.20.6
   name: ztunnel-cilium
   namespace: kube-system
 spec:
@@ -21,7 +21,7 @@ spec:
         app: ztunnel-cilium
         app.kubernetes.io/name: ztunnel-cilium
         app.kubernetes.io/part-of: cilium
-        helm.sh/chart: cilium-1.20.5
+        helm.sh/chart: cilium-1.20.6
     spec:
       automountServiceAccountToken: false
       containers:

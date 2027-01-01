@@ -4,7 +4,7 @@ metadata:
   labels:
     app.kubernetes.io/name: cilium-envoy
     app.kubernetes.io/part-of: cilium
-    helm.sh/chart: cilium-1.20.5
+    helm.sh/chart: cilium-1.20.6
     k8s-app: cilium-envoy
     name: cilium-envoy
   name: cilium-envoy
@@ -18,7 +18,7 @@ spec:
       labels:
         app.kubernetes.io/name: cilium-envoy
         app.kubernetes.io/part-of: cilium
-        helm.sh/chart: cilium-1.20.5
+        helm.sh/chart: cilium-1.20.6
         k8s-app: cilium-envoy
         name: cilium-envoy
     spec:
@@ -67,7 +67,7 @@ spec:
               value: 192.168.178.201
             - name: KUBERNETES_SERVICE_PORT
               value: "6443"
-          image: quay.io/cilium/cilium-envoy:v1.39.6-1794557904-dee711ff0e84b106edd0abcdd71961af1b870359@sha256:bdef13043ebaa7b9dcd8e3a86be41080bb5369e017cd759a12daf89e2b8fafe7
+          image: quay.io/cilium/cilium-envoy:v1.39.6-1797429936-be3ad306cce229ce1db92133f22896ce20ebaae8@sha256:1e8c95f83ea8b4837790e8277d0cacf585e8dfca29bcb0807967bc1a2c6e8411
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 10
