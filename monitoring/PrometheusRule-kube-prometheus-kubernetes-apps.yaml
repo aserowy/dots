@@ -6,8 +6,8 @@ metadata:
     app.kubernetes.io/instance: kube-prometheus-stack
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/part-of: kube-prometheus
-    app.kubernetes.io/version: 96.5.0
-    chart: kube-prometheus-stack-96.5.0
+    app.kubernetes.io/version: 96.6.0
+    chart: kube-prometheus-stack-96.6.0
     heritage: Helm
     release: kube-prometheus-stack
   name: kube-prometheus-kubernetes-apps
@@ -240,12 +240,12 @@ spec:
               !=
             kube_horizontalpodautoscaler_status_current_replicas{job="kube-state-metrics", namespace=~".*"})
               and
-            (kube_horizontalpodautoscaler_status_current_replicas{job="kube-state-metrics", namespace=~".*"}
-              >
+            (kube_horizontalpodautoscaler_status_desired_replicas{job="kube-state-metrics", namespace=~".*"}
+              >=
             kube_horizontalpodautoscaler_spec_min_replicas{job="kube-state-metrics", namespace=~".*"})
               and
-            (kube_horizontalpodautoscaler_status_current_replicas{job="kube-state-metrics", namespace=~".*"}
-              <
+            (kube_horizontalpodautoscaler_status_desired_replicas{job="kube-state-metrics", namespace=~".*"}
+              <=
             kube_horizontalpodautoscaler_spec_max_replicas{job="kube-state-metrics", namespace=~".*"})
               and
             changes(kube_horizontalpodautoscaler_status_current_replicas{job="kube-state-metrics", namespace=~".*"}[15m]) == 0
@@ -267,6 +267,11 @@ spec:
               kube_horizontalpodautoscaler_spec_max_replicas{job="kube-state-metrics", namespace=~".*"}
                 !=
               kube_horizontalpodautoscaler_spec_min_replicas{job="kube-state-metrics", namespace=~".*"}
+            )
+            and on (namespace, horizontalpodautoscaler, cluster) (
+              kube_horizontalpodautoscaler_status_condition{condition="ScalingLimited", status="true", job="kube-state-metrics", namespace=~".*"}
+                ==
+              1
             )
           for: 15m
           labels:

@@ -6,8 +6,8 @@ metadata:
     app.kubernetes.io/instance: kube-prometheus-stack
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/part-of: kube-prometheus
-    app.kubernetes.io/version: 96.5.0
-    chart: kube-prometheus-stack-96.5.0
+    app.kubernetes.io/version: 96.6.0
+    chart: kube-prometheus-stack-96.6.0
     heritage: Helm
     release: kube-prometheus-stack
   name: kube-prometheus-prometheus
@@ -154,9 +154,9 @@ spec:
               (rate(prometheus_remote_storage_failed_samples_total{job="kube-prometheus-prometheus",namespace="monitoring"}[5m]) or rate(prometheus_remote_storage_samples_failed_total{job="kube-prometheus-prometheus",namespace="monitoring"}[5m]))
             /
               (
-                (rate(prometheus_remote_storage_failed_samples_total{job="kube-prometheus-prometheus",namespace="monitoring"}[5m]) or rate(prometheus_remote_storage_samples_failed_total{job="kube-prometheus-prometheus",namespace="monitoring"}[5m]))
-              +
-                (rate(prometheus_remote_storage_succeeded_samples_total{job="kube-prometheus-prometheus",namespace="monitoring"}[5m]) or rate(prometheus_remote_storage_samples_total{job="kube-prometheus-prometheus",namespace="monitoring"}[5m]))
+                (rate(prometheus_remote_storage_failed_samples_total{job="kube-prometheus-prometheus",namespace="monitoring"}[5m]) + rate(prometheus_remote_storage_succeeded_samples_total{job="kube-prometheus-prometheus",namespace="monitoring"}[5m]))
+                or
+                rate(prometheus_remote_storage_samples_total{job="kube-prometheus-prometheus",namespace="monitoring"}[5m])
               )
             )
             * 100
